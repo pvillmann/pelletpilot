@@ -58,7 +58,7 @@ PAGES: dict[str, dict] = {
             {"id": "fume_temperature", "type": "value", "label": _l("Abgas", "Flue gas"), "source": "info.fume_temperature", "unit": "°C"},
             _temp("puffer_setpoint", _l("Puffer Soll", "Buffer setpoint"), "info.puffer_setpoint", 52, 40, 80, 1),
             _temp("boiler_setpoint", _l("Kessel Soll", "Boiler setpoint"), "info.boiler_setpoint", 51, 5, 90, 1),
-            _temp("tank_setpoint", _l("Boiler Soll", "Tank setpoint"), "info.tank_setpoint", 53, 20, 80, 1),
+            _temp("tank_setpoint", _l("Boiler Soll (NTC 3)", "Tank setpoint (NTC 3)"), "info.tank_setpoint", 53, 20, 80, 1),
             _temp("sanitary_setpoint", _l("Warmwasser Soll", "Sanitary setpoint"), "info.sanitary_setpoint", 54, 20, 80, 1),
             _temp("room_setpoint", _l("Raum Soll", "Room setpoint"), "info.room_setpoint", 42, 5, 35),
             {"id": "power_level", "type": "number", "label": _l("Leistungsstufe", "Power level"), "source": "info.power_level",

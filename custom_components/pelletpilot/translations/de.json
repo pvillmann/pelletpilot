@@ -67,8 +67,8 @@
       "board_temperature": {
         "name": "Platinentemperatur"
       },
-      "tank_temperature": {
-        "name": "Speichertemperatur"
+      "ntc3_temperature": {
+        "name": "Fühler NTC 3"
       }
     }
   }

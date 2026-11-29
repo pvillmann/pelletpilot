@@ -67,8 +67,8 @@
       "board_temperature": {
         "name": "Board temperature"
       },
-      "tank_temperature": {
-        "name": "Tank temperature"
+      "ntc3_temperature": {
+        "name": "Probe NTC 3"
       }
     }
   }

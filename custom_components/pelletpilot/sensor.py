@@ -8,7 +8,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import PelletPilotConfigEntry
-from .const import DIAGNOSTIC_VALUES, ENTITY_PAGES
+from .const import DIAGNOSTIC_VALUES, ENTITY_PAGES, PROBE_VALUES
 from .entity import ControlEntity, PelletPilotEntity, controls, label
 
 BRAZIER = {0: "clean", 100: "closing", 101: "opening"}
@@ -21,6 +21,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, 
     entities += [ValueSensor(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"value"})]
     info = ((rt.client.state or {}).get("data") or {}).get("info") or {}
     entities += [DiagnosticSensor(rt, entry.entry_id, key, unit, icon) for key, (unit, icon) in DIAGNOSTIC_VALUES.items() if info.get(key) is not None]
+    entities += [ProbeSensor(rt, entry.entry_id, key, tkey) for key, tkey in PROBE_VALUES.items() if info.get(key) is not None]
     add(entities)
 
 
@@ -90,6 +91,23 @@ class DiagnosticSensor(PelletPilotEntity, SensorEntity):
             self._attr_native_unit_of_measurement = unit
         if key in ("hours_total", "ignitions"):
             self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    @property
+    def native_value(self):
+        return self.read(f"info.{self._key}")
+
+
+class ProbeSensor(PelletPilotEntity, SensorEntity):
+    """A temperature probe whose meaning depends on the installation (e.g. NTC3: tank or buffer middle)."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
+    _attr_state_class = SensorStateClass.MEASUREMENT
+
+    def __init__(self, rt, entry_id: str, key: str, translation_key: str) -> None:
+        super().__init__(rt, entry_id, key, None)
+        self._attr_translation_key = translation_key
+        self._key = key
 
     @property
     def native_value(self):

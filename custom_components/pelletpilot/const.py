@@ -12,6 +12,7 @@ DIAGNOSTIC_VALUES = {
     "ignitions": (None, "mdi:counter"),
     "firmware": (None, "mdi:chip"),
     "board_temperature": ("°C", "mdi:thermometer"),
-    "tank_temperature": ("°C", "mdi:thermometer"),
 }
+# Temperature probes shown as normal measurements (name neutral: what NTC3 measures depends on the installation)
+PROBE_VALUES = {"tank_temperature": "ntc3_temperature"}
 RUNNING_STATES = {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 31, 40, 41, 42, 43, 45, 46}
