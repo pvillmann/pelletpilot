@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PelletPilot",
+        "description": "Address of the PelletPilot app. If the app runs in Home Assistant it is found automatically. The token is shown in the app under “More”.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "API token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "PelletPilot",
+        "description": "The PelletPilot app was found. Add the stove now?"
+      },
+      "reauth_confirm": {
+        "title": "PelletPilot",
+        "description": "The API token was rejected. Enter the current token from the app.",
+        "data": {
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Cannot connect to the app",
+      "invalid_auth": "Wrong API token"
+    },
+    "abort": {
+      "already_configured": "Already configured",
+      "cannot_connect": "Cannot connect to the app",
+      "invalid_auth": "Wrong API token",
+      "reauth_successful": "Token updated"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Connection"
+      }
+    },
+    "sensor": {
+      "brazier": {
+        "name": "Burn pot",
+        "state": {
+          "clean": "Clean",
+          "closing": "Closing",
+          "opening": "Opening",
+          "dirty": "Needs cleaning"
+        }
+      },
+      "minutes_to_shutdown": {
+        "name": "Minutes to shutdown"
+      },
+      "hours_total": {
+        "name": "Operating hours"
+      },
+      "hours_to_service": {
+        "name": "Hours to service"
+      },
+      "ignitions": {
+        "name": "Ignitions"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "board_temperature": {
+        "name": "Board temperature"
+      },
+      "tank_temperature": {
+        "name": "Tank temperature"
+      }
+    }
+  }
+}

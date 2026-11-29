@@ -1,0 +1,15 @@
+# PelletPilot without Home Assistant OS: any Docker host in the same network as the stove.
+#   docker compose up -d     then open http://<host>:8099  (the API token is in ./data/settings.json)
+services:
+  pelletpilot:
+    build: ./pelletpilot
+    image: pelletpilot:local
+    restart: unless-stopped
+    ports:
+      - "8099:8099"
+    volumes:
+      - ./data:/data
+    environment:
+      PELLETPILOT_ESP_HOST: "192.168.1.50"   # IP of the ESP in the stove; remove for demo mode
+      PELLETPILOT_ESP_KEY: "REPLACE-WITH-THE-API-KEY-OF-THE-ESP"
+      PELLETPILOT_TECHNICIAN_MINUTES: "15"

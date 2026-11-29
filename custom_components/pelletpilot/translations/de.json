@@ -1,0 +1,75 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "PelletPilot",
+        "description": "Adresse der PelletPilot-App. Läuft die App in Home Assistant, wird sie automatisch gefunden. Das Token steht in der App unter „Mehr“.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "API-Token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "PelletPilot",
+        "description": "Die PelletPilot-App wurde gefunden. Ofen jetzt einbinden?"
+      },
+      "reauth_confirm": {
+        "title": "PelletPilot",
+        "description": "Das API-Token wurde abgelehnt. Bitte das aktuelle Token aus der App eintragen.",
+        "data": {
+          "token": "API-Token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Keine Verbindung zur App",
+      "invalid_auth": "API-Token falsch"
+    },
+    "abort": {
+      "already_configured": "Bereits eingerichtet",
+      "cannot_connect": "Keine Verbindung zur App",
+      "invalid_auth": "API-Token falsch",
+      "reauth_successful": "Token aktualisiert"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "connected": {
+        "name": "Verbindung"
+      }
+    },
+    "sensor": {
+      "brazier": {
+        "name": "Brennschale",
+        "state": {
+          "clean": "Sauber",
+          "closing": "Schließt",
+          "opening": "Öffnet",
+          "dirty": "Reinigen nötig"
+        }
+      },
+      "minutes_to_shutdown": {
+        "name": "Minuten bis Abschaltung"
+      },
+      "hours_total": {
+        "name": "Betriebsstunden"
+      },
+      "hours_to_service": {
+        "name": "Stunden bis Wartung"
+      },
+      "ignitions": {
+        "name": "Zündungen"
+      },
+      "firmware": {
+        "name": "Firmware"
+      },
+      "board_temperature": {
+        "name": "Platinentemperatur"
+      },
+      "tank_temperature": {
+        "name": "Speichertemperatur"
+      }
+    }
+  }
+}

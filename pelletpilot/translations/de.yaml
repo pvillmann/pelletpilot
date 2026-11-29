@@ -1,0 +1,23 @@
+configuration:
+  esp_host:
+    name: Adresse des ESP
+    description: IP-Adresse oder Hostname des ESP im Ofen. Leer = Demo-Modus mit simuliertem Ofen.
+  esp_port:
+    name: Port der ESP-API
+    description: Port der ESPHome-API (Standard 6053).
+  esp_key:
+    name: API-Schlüssel des ESP
+    description: Der api-encryption-key aus der ESPHome-Konfiguration des ESP.
+  esp_password:
+    name: API-Passwort des ESP
+    description: Nur für alte Konfigurationen mit API-Passwort. Meist leer.
+  demo:
+    name: Demo-Modus
+    description: Simulierter Ofen, um PelletPilot ohne Ofen auszuprobieren.
+  technician_minutes:
+    name: Techniker-Modus (Minuten)
+    description: Der Techniker-Modus schaltet sich nach dieser Zeit selbst ab.
+  log_level:
+    name: Log-Stufe
+network:
+  8099/tcp: Weboberfläche und API außerhalb von Home Assistant (nur bei Bedarf, geschützt durch das API-Token)
