@@ -41,12 +41,19 @@ def _apply_unit(entity: SensorEntity, unit: str | None) -> None:
             entity._attr_device_class = DEVICE_CLASS[unit]
 
 
+def _no_config_category(entity: SensorEntity) -> None:
+    """Sensors may not be in the config category: values of settings pages become diagnostic."""
+    if getattr(entity, "_attr_entity_category", None) == EntityCategory.CONFIG:
+        entity._attr_entity_category = EntityCategory.DIAGNOSTIC
+
+
 class ValueSensor(ControlEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
 
     def __init__(self, *args) -> None:
         super().__init__(*args)
         _apply_unit(self, self.control.get("unit"))
+        _no_config_category(self)
 
     @property
     def native_value(self):
@@ -59,6 +66,7 @@ class MapSensor(ControlEntity, SensorEntity):
     def __init__(self, rt, entry_id, lang, page, control) -> None:
         super().__init__(rt, entry_id, lang, page, control)
         self._lang = lang
+        _no_config_category(self)
 
     @property
     def native_value(self):
