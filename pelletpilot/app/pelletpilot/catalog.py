@@ -74,7 +74,10 @@ PAGES: dict[str, dict] = {
             _temp("tank_setpoint", _l("Boiler Soll (NTC 3)", "Tank setpoint (NTC 3)"), "info.tank_setpoint", 53, 20, 80, 1),
             _temp("sanitary_setpoint", _l("Warmwasser Soll", "Sanitary setpoint"), "info.sanitary_setpoint", 54, 20, 80, 1),
             _temp("room_setpoint", _l("Raum Soll", "Room setpoint"), "info.room_setpoint", 42, 5, 35),
-            {"id": "power_level", "type": "number", "label": _l("Leistungsstufe", "Power level"), "source": "info.power_level",
+            # "enabled_if": usable only in this state (here: manual regulation), unlike "available" (fitted or not).
+            # The MCZ app hides the power setting in automatic regulation; the stove ignores it there.
+            {"id": "power_level", "type": "number", "label": _l("Leistungsstufe (manuell)", "Power level (manual)"),
+             "source": "info.power_level", "enabled_if": "info.manual_mode",
              "min": 1, "max": 5, "step": 1, "write": {"param": 36, "scale": 1, "offset": 10}},
             {"id": "auto_mode", "type": "select", "label": _l("Regelung", "Regulation"), "source": "info.auto_mode",
              "options": [{"value": 1, "label": _l("Auto", "Auto")}, {"value": 0, "label": _l("Manuell", "Manual")}],

@@ -252,6 +252,8 @@ class Engine:
 
     async def write_control(self, page_id: str, control_id: str, value: Any) -> None:
         _, control = self.find_control(page_id, control_id)
+        if control.get("enabled_if") and not self.resolve(control["enabled_if"]):
+            raise StoveError("not_in_this_mode")  # e.g. power level while the stove regulates automatically
         if "fan" in control and value is not None:
             fans = (self.data.get("params") or {}).get("fans") or []
             fan = fans[control["fan"]] if control["fan"] < len(fans) else None

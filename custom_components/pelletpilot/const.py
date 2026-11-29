@@ -20,7 +20,7 @@ VALUES = {
     "auger_rpm": ("info.auger_rpm", "rpm", "mdi:screw-lag", "measurement", False),
     "auger_rpm_set": ("info.auger_rpm_set", "rpm", "mdi:screw-lag", "measurement", True),
     "fume_fan_rpm": ("info.fume_fan_rpm", "rpm", "mdi:fan", "measurement", False),
-    "power_level_actual": ("info.power_level", None, "mdi:fire", "measurement", False),
+    "power_level_actual": ("info.power_actual", None, "mdi:fire", "measurement", False),  # from the state code
     "board_temperature": ("info.board_temperature", "°C", None, "measurement", True),
     "minutes_to_shutdown": ("info.minutes_to_shutdown", "min", "mdi:timer-sand", "measurement", False),
     "hours_total": ("info.hours_total", "h", "mdi:clock-outline", "total_increasing", False),

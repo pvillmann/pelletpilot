@@ -127,3 +127,14 @@ def test_versions_and_names():
 
 def test_set_date_time():
     assert p.set_date_time(datetime(2026, 11, 29, 8, 5)) == "C|SalvaDataOra|291120260805"
+
+
+def test_power_setting_versus_actual_level():
+    info = p.decode_info(p.parse_frame(INFO)).as_dict()
+    assert info["power_level"] == 5        # the manual setting "P5", not what the stove does now
+    assert info["manual_mode"] is False    # automatic regulation: the stove chooses the level itself
+    assert info["power_actual"] == 0       # state 0 (off): no level
+    fields = INFO.split("|")
+    fields[1] = "0d"                       # state 13 = heating at level 3
+    info = p.decode_info(p.parse_frame("|".join(fields))).as_dict()
+    assert info["power_actual"] == 3 and info["power_level"] == 5

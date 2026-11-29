@@ -106,6 +106,13 @@ class PelletPilotEntity(Entity):
 class ControlEntity(PelletPilotEntity):
     """An entity for one control of the app catalog."""
 
+    @property
+    def available(self) -> bool:
+        # "enabled_if": the control only works in a certain state (e.g. power level only in manual regulation)
+        if self.control.get("enabled_if") and self.read(self.control["enabled_if"]) is False:
+            return False
+        return super().available
+
     def __init__(self, runtime: RuntimeData, entry_id: str, language: str, page: str, control: dict) -> None:
         name = control.get("entity_label") or control.get("label")  # entity_label: unambiguous without the page
         super().__init__(runtime, entry_id, f"{page}_{control['id']}", label(name, language))

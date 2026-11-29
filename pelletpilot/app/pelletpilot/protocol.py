@@ -238,7 +238,13 @@ class Info:
             "room_setpoint": _temp(g(26)),
             "boiler_setpoint": _temp(g(27)),
             "board_temperature": _temp(g(28)),
+            # Power level SETTING for manual regulation (the MCZ app's "P1-P5"). Not the current level:
+            # in automatic regulation the stove chooses it itself, see power_actual.
             "power_level": None if power is None else power - 10,
+            # Current power level from the state code: 11-15 = heating at level 1-5, otherwise 0
+            "power_actual": None if g(1) is None else (g(1) - 10 if 11 <= g(1) <= 15 else 0),
+            # The MCZ app offers the power setting only in manual regulation (field 22 = 0)
+            "manual_mode": None if g(22) is None else g(22) == 0,
             "firmware": None if fw is None else f"{fw >> 16 & 0xFF}.{fw >> 8 & 0xFF}.{fw & 0xFF}",
             "database": g(31),
             "clock": _clock(g),

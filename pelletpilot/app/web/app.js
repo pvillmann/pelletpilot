@@ -23,7 +23,8 @@ const T = {
     loginTitle: "PelletPilot", loginHint: "API-Token eingeben (steht im Log der App bzw. in /data/settings.json).", login: "Anmelden",
     brazier: { 0: "Sauber", 100: "Schließt …", 101: "Öffnet …", dirty: "Reinigen nötig" },
     errors: { technician_required: "Dafür ist der Techniker-Modus nötig", offline: "Ofen nicht erreichbar", wrong_pin: "Falsche PIN",
-      pin_not_set: "Noch keine PIN festgelegt", read_only: "Nur lesbar", unauthorized: "Nicht angemeldet" },
+      pin_not_set: "Noch keine PIN festgelegt", read_only: "Nur lesbar", unauthorized: "Nicht angemeldet",
+      not_in_this_mode: "Geht nur bei Regelung „Manuell“", not_fitted: "Bei diesem Ofen nicht eingebaut" },
     setpoint: "Soll", shutdown: "bis Abschaltung", power: "Leistung",
     pellets: "Pellets", tank: "Im Tank", total: "Verbrauch gesamt", sinceClean: "Seit Reinigung", revolutions: "Schneckenumdrehungen",
     refill: "Aufgefüllt", refillHint: "Was jetzt im Tank ist (Rest + nachgefüllt)", cleaned: "Ofen gereinigt", calibration: "Kalibrierung",
@@ -52,7 +53,8 @@ const T = {
     loginTitle: "PelletPilot", loginHint: "Enter the API token (see the app log or /data/settings.json).", login: "Sign in",
     brazier: { 0: "Clean", 100: "Closing …", 101: "Opening …", dirty: "Needs cleaning" },
     errors: { technician_required: "This needs the technician mode", offline: "Stove not reachable", wrong_pin: "Wrong PIN",
-      pin_not_set: "No PIN set yet", read_only: "Read-only", unauthorized: "Not signed in" },
+      pin_not_set: "No PIN set yet", read_only: "Read-only", unauthorized: "Not signed in",
+      not_in_this_mode: "Only with manual regulation", not_fitted: "Not fitted on this stove" },
     setpoint: "set", shutdown: "to shutdown", power: "Power",
     pellets: "Pellets", tank: "In the tank", total: "Burnt total", sinceClean: "Since cleaning", revolutions: "Auger revolutions",
     refill: "Refilled", refillHint: "What is in the tank now (rest + added)", cleaned: "Stove cleaned", calibration: "Calibration",
@@ -226,7 +228,7 @@ function heroHTML() {
   const alarm = st >= 50 && st <= 68;
   const burning = BURNING.has(st);
   const sub = [];
-  if (burning && info.power_level) sub.push(`${t.power} ${info.power_level}`);
+  if (burning && info.power_actual) sub.push(`${t.power} ${info.power_actual}`);
   if (burning && info.minutes_to_shutdown) sub.push(`${info.minutes_to_shutdown} min ${t.shutdown}`);
   const metric = (label, v, set) => `<div class="metric"><b>${fmt(v, "°")}</b><span>${label}${set != null ? ` · <span class="set">${t.setpoint} ${fmt(set, "°")}</span>` : ""}</span></div>`;
   const banners = [];
@@ -354,6 +356,7 @@ function switchHTML(key, on) {
 
 function controlHTML(pageId, c) {
   if (c.available && !value(c.available)) return "";
+  if (c.enabled_if && value(c.enabled_if) === false) return "";  // e.g. power level only in manual regulation
   const raw = c.source ? value(c.source) : undefined;
   const v = c.scale && typeof raw === "number" ? raw / c.scale : raw;  // e.g. cells in half degrees
   if (v === null && ["value", "number"].includes(c.type) && !(c.write && "diag" in c.write)) return "";

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.5
+
+- Power level: the value the stove reports in its info frame is the *setting* for manual regulation ("P1–P5"),
+  not the current level. "Power level (manual)" is only shown/usable with manual regulation (as in the MCZ app;
+  in automatic regulation the stove ignores it), writes are refused otherwise. "Power level actual" now comes from
+  the state code (heating at level 1–5, else 0); the home page shows that one.
+
 ## 0.2.4
 
 - Only what the stove has: fans that are not fitted (e.g. ducted fans on a hydro stove) and the silent mode

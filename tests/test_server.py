@@ -160,3 +160,20 @@ def test_writing_a_fan_that_is_not_fitted_is_refused(tmp_path):
         finally:
             await _close(client, engine)
     run(go())
+
+
+def test_power_level_only_in_manual_regulation(tmp_path):
+    async def go():
+        client, engine, auth = await _client(tmp_path)
+        try:
+            assert engine.data["info"]["manual_mode"] is False  # the demo stove regulates automatically
+            res = await client.post("/api/write", json={"page": "home", "control": "power_level", "value": 3}, headers=auth)
+            assert (await res.json())["error"] == "not_in_this_mode"
+            await client.post("/api/write", json={"page": "home", "control": "auto_mode", "value": 0}, headers=auth)
+            await asyncio.sleep(0.3)
+            assert engine.data["info"]["manual_mode"] is True
+            res = await client.post("/api/write", json={"page": "home", "control": "power_level", "value": 3}, headers=auth)
+            assert res.status == 200, await res.text()
+        finally:
+            await _close(client, engine)
+    run(go())
