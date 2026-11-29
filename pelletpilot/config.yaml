@@ -31,4 +31,3 @@ schema:
   demo: bool?
   technician_minutes: int(1,120)
   log_level: list(debug|info|warning|error)
-image: ghcr.io/pvillmann/pelletpilot-{arch}

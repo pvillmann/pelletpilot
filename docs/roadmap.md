@@ -84,6 +84,9 @@ and protection.
 
 ## 6. Publishing
 
-- [ ] Public repository, releases, prebuilt app images (ghcr.io) for aarch64/amd64.
+- [x] Public repository (29.11.2026).
+- [ ] Prebuilt app images (ghcr.io) for aarch64/amd64, then `image:` back into `pelletpilot/config.yaml`
+      (until then Home Assistant builds the image itself on install, about a minute).
+- [ ] CI workflow (`.github/workflows/ci.yml` exists locally; pushing it needs a token with the `workflow` scope).
 - [ ] Screenshots and a short video in the README.
 - [ ] Submit to HACS default (integration + card) once stable.
