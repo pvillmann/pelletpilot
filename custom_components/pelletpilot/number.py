@@ -7,15 +7,22 @@ from homeassistant.const import UnitOfTemperature
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from homeassistant.const import EntityCategory, UnitOfMass
+from homeassistant.exceptions import HomeAssistantError
+
 from . import PelletPilotConfigEntry
+from .api import PelletPilotError
 from .const import ENTITY_PAGES
-from .entity import ControlEntity, controls
+from .entity import ControlEntity, PelletPilotEntity, controls
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, add: AddEntitiesCallback) -> None:
     rt = entry.runtime_data
     lang = (hass.config.language or "en")[:2]
-    add(Number(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"number"}))
+    entities: list[NumberEntity] = [Number(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"number"})]
+    entities += [PelletLimit(rt, entry.entry_id, "pellets_warn_kg", "warn_kg"),
+                 PelletLimit(rt, entry.entry_id, "pellets_min_kg", "min_kg")]
+    add(entities)
 
 
 class Number(ControlEntity, NumberEntity):
@@ -41,3 +48,30 @@ class Number(ControlEntity, NumberEntity):
 
     async def async_set_native_value(self, value: float) -> None:
         await self.write(self.page, self.control["id"], value)
+
+
+class PelletLimit(PelletPilotEntity, NumberEntity):
+    """Warning limits of the pellet tank, stored in the app (the same values as in its web UI)."""
+
+    _attr_mode = NumberMode.BOX
+    _attr_native_min_value = 0
+    _attr_native_max_value = 200
+    _attr_native_step = 0.5
+    _attr_native_unit_of_measurement = UnitOfMass.KILOGRAMS
+    _attr_entity_category = EntityCategory.CONFIG
+    _attr_icon = "mdi:barrel-outline"
+
+    def __init__(self, rt, entry_id: str, key: str, field: str) -> None:
+        super().__init__(rt, entry_id, key, None)
+        self._attr_translation_key = key
+        self._field = field
+
+    @property
+    def native_value(self):
+        return self.read(f"pellets.{self._field}")
+
+    async def async_set_native_value(self, value: float) -> None:
+        try:
+            await self.client.request("pellets", {"action": "configure", self._field: value})
+        except PelletPilotError as err:
+            raise HomeAssistantError(f"PelletPilot: {err}") from err

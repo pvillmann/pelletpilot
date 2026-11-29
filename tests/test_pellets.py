@@ -89,3 +89,33 @@ def test_level_sensor_without_reserve_only_reports():
     pel2.update(5)
     pel2.sensor_code(11)
     assert pel2.snapshot()["low_time"] is None
+
+
+def test_warning_limits_without_sensor():
+    pel, _ = make({"rev_per_kg": 10000})
+    assert pel.snapshot()["low"] is None  # nothing known yet
+    pel.update(0)
+    pel.refill(10)
+    s = pel.snapshot()
+    assert s["low"] is False and s["refill_now"] is False and s["warn_kg"] == 4 and s["min_kg"] == 2
+    pel.update(65000)  # 6.5 kg burnt -> 3.5 kg left
+    s = pel.snapshot()
+    assert s["low"] is True and s["refill_now"] is False
+    pel.update(85000)  # 1.5 kg left
+    assert pel.snapshot()["refill_now"] is True
+    pel.refill(15)  # refilled: both off again
+    s = pel.snapshot()
+    assert s["low"] is False and s["refill_now"] is False
+    pel.configure({"warn_kg": 20})
+    assert pel.snapshot()["low"] is True
+    with pytest.raises(ValueError):
+        pel.configure({"min_kg": -1})
+
+
+def test_level_sensor_alone_raises_low():
+    pel, _ = make({"rev_per_kg": 10000})
+    pel.update(0)  # counter, but no tank content known
+    pel.sensor_code(10)
+    assert pel.snapshot()["low"] is False
+    pel.sensor_code(11)
+    assert pel.snapshot()["low"] is True and pel.snapshot()["refill_now"] is None

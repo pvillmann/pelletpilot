@@ -25,6 +25,7 @@ PelletPilot ersetzt die MCZ-Cloud durch drei kleine Bausteine in deinem eigenen 
 - **Techniker-Menü hinter einer PIN**: alle Parameterseiten des Ofens, Bauteiltest, Datenbank (Werksreset).
   Der Techniker-Modus schaltet sich nach 15 Minuten selbst ab.
 - **Automatische Backups** vor jeder Parameteränderung, mit Vergleichsansicht und Wiederherstellung per Klick.
+- **Pellet-Erinnerung**: Tankwarnungen aus dem berechneten Inhalt und eine fertige Blueprint für eine Push-Nachricht.
 - **Entitäten für Automationen**: `switch`, `number`, `select`, `sensor` und `button`, live gepusht (kein Polling).
 - **Schutz auch im ESP**: Gefährliche Befehle (Parameter, Werksreset, Bauteiltest) lehnt der ESP selbst ab,
   solange der Techniker-Modus aus ist. Nach einem Neustart wird 20 s lang nichts geschrieben.

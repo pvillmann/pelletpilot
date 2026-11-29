@@ -59,6 +59,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         vol.Optional("refill_at"): _NUMBER, vol.Optional("clean_at"): _NUMBER,
         vol.Optional("reserve_kg"): _NUMBER, vol.Optional("reserve_correct"): cv.boolean,
         vol.Optional("apply_suggestion"): cv.boolean,
+        vol.Optional("warn_kg"): _NUMBER, vol.Optional("min_kg"): _NUMBER,
     }))
     return True
 

@@ -52,6 +52,12 @@
       },
       "active_mode": {
         "name": "Active mode"
+      },
+      "pellets_low": {
+        "name": "Pellets low"
+      },
+      "pellets_refill": {
+        "name": "Refill pellets now"
       }
     },
     "sensor": {
@@ -178,6 +184,14 @@
       "pellets_cleaned": {
         "name": "Stove cleaned (pellet counter)"
       }
+    },
+    "number": {
+      "pellets_warn_kg": {
+        "name": "Pellets warning below"
+      },
+      "pellets_min_kg": {
+        "name": "Pellets minimum"
+      }
     }
   },
   "services": {
@@ -226,6 +240,14 @@
         "apply_suggestion": {
           "name": "Apply suggested calibration",
           "description": "Use the revolutions per kg measured from the last refill to the sensor"
+        },
+        "warn_kg": {
+          "name": "Warning below (kg)",
+          "description": "Below this calculated tank content: pellets low"
+        },
+        "min_kg": {
+          "name": "Minimum (kg)",
+          "description": "Below this calculated tank content: refill now"
         }
       }
     }

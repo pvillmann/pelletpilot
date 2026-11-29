@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.2
+
+- Pellet warnings from the calculated tank content, with or without a level sensor: "Pellets low" (below the
+  warning limit, or the sensor trips) and "Refill pellets now" (below the minimum). Limits in the app and as
+  number entities in Home Assistant. No time forecast on purpose: consumption depends on weather and house.
+- Blueprint "PelletPilot: pellet reminder" (notification to the phone).
+
 ## 0.2.1
 
 - Optional pellet level sensor (MCZ accessory): state off / OK / running low like the MCZ app (10/11); event when

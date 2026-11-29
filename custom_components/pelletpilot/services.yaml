@@ -32,3 +32,9 @@ pellet_configure:
     apply_suggestion:
       selector:
         boolean:
+    warn_kg:
+      selector:
+        number: { min: 0, max: 200, step: 0.5, unit_of_measurement: kg, mode: box }
+    min_kg:
+      selector:
+        number: { min: 0, max: 200, step: 0.5, unit_of_measurement: kg, mode: box }

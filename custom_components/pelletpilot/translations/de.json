@@ -52,6 +52,12 @@
       },
       "active_mode": {
         "name": "Active-Modus"
+      },
+      "pellets_low": {
+        "name": "Pellets bald leer"
+      },
+      "pellets_refill": {
+        "name": "Pellets jetzt auffüllen"
       }
     },
     "sensor": {
@@ -178,6 +184,14 @@
       "pellets_cleaned": {
         "name": "Ofen gereinigt (Pellet-Zähler)"
       }
+    },
+    "number": {
+      "pellets_warn_kg": {
+        "name": "Pellets Vorwarnung ab"
+      },
+      "pellets_min_kg": {
+        "name": "Pellets Minimum"
+      }
     }
   },
   "services": {
@@ -226,6 +240,14 @@
         "apply_suggestion": {
           "name": "Kalibriervorschlag übernehmen",
           "description": "Umdrehungen pro kg aus dem letzten Tank (Auffüllen bis Sensor) übernehmen"
+        },
+        "warn_kg": {
+          "name": "Vorwarnung ab (kg)",
+          "description": "Unter diesem berechneten Tankinhalt: Pellets bald leer"
+        },
+        "min_kg": {
+          "name": "Minimum (kg)",
+          "description": "Unter diesem berechneten Tankinhalt: Pellets jetzt auffüllen"
         }
       }
     }

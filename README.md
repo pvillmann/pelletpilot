@@ -25,6 +25,7 @@ PelletPilot replaces the MCZ cloud with three small pieces that run in your own 
 - **Technician menu behind a PIN**: all parameter pages of the stove, component test, database (factory reset).
   The technician mode switches itself off after 15 minutes.
 - **Automatic backups** before every parameter change, with a diff view and one-click restore.
+- **Pellet reminder**: tank warnings from the calculated content and a ready-made blueprint for a phone notification.
 - **Entities for automations**: the integration gives you `switch`, `number`, `select`, `sensor` and `button`
   entities, pushed live (no polling).
 - **Safety in the ESP too**: dangerous commands (parameters, factory reset, component test) are refused by the

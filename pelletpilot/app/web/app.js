@@ -30,6 +30,7 @@ const T = {
     revPerKg: "Umdrehungen pro kg", sensor: "Pellet-Sensor", reserve: "Reserve beim Ansprechen (kg)", reserveCorrect: "Tank am Sensor korrigieren",
     suggestion: "Vorschlag aus dem letzten Tank", apply: "Übernehmen", noCounter: "Noch kein Schneckenzähler vom ESP. Er kommt mit der PelletPilot-Firmware.",
     sensorState: { off: "Sensor aus", ok: "Füllstand OK", low: "Pellets fast aufgebraucht" }, lastRefill: "Zuletzt aufgefüllt",
+    warnings: "Warnungen", warnKg: "Vorwarnung unter (kg)", minKg: "Auffüllen unter (kg)", lowNow: "Pellets bald leer", refillNow: "Pellets jetzt auffüllen",
   },
   en: {
     home: "Home", fans: "Fans", menu: "Menu", tech: "Technician", more: "More",
@@ -58,6 +59,7 @@ const T = {
     revPerKg: "Revolutions per kg", sensor: "Pellet sensor", reserve: "Reserve when it trips (kg)", reserveCorrect: "Correct tank at the sensor",
     suggestion: "Suggestion from the last tank", apply: "Apply", noCounter: "No auger counter from the ESP yet. It comes with the PelletPilot firmware.",
     sensorState: { off: "Sensor off", ok: "Level OK", low: "Pellets running low" }, lastRefill: "Last refill",
+    warnings: "Warnings", warnKg: "Warning below (kg)", minKg: "Refill below (kg)", lowNow: "Pellets low", refillNow: "Refill pellets now",
   },
 };
 
@@ -468,9 +470,15 @@ function pelletsHTML() {
       ${row(t.revolutions, fmt(pl.revolutions))}${pl.refill_time ? row(t.lastRefill, esc(new Date(pl.refill_time).toLocaleString(S.lang))) : ""}
       ${sensorOn ? row(t.sensor, esc(t.sensorState[pl.sensor] || pl.sensor)) : ""}
     </section>
+    ${pl.refill_now ? `<section class="card"><p class="hint danger">${icon("alert")}<span>${t.refillNow}</span></p></section>`
+      : pl.low ? `<section class="card"><p class="hint danger">${icon("alert")}<span>${t.lowNow}</span></p></section>` : ""}
     <section class="card"><h2>${icon("barrel")}${t.refill}</h2>
       <div class="row"><div class="lbl">${t.refillHint}</div><div class="step"><input type="number" id="refill" min="0" max="500" step="0.5" value="${pl.refill_kg ?? ""}"><button class="btn small" data-act="refill">${t.ok}</button></div></div>
       <div class="row"><button class="btn ghost wide" data-act="cleaned">${icon("broom")}${t.cleaned}</button></div>
+    </section>
+    <section class="card"><h2>${icon("alert")}${t.warnings}</h2>
+      <div class="row"><div class="lbl">${t.warnKg}</div><div class="step"><input type="number" id="warnkg" min="0" max="200" step="0.5" value="${pl.warn_kg ?? ""}"><button class="btn small" data-act="warnkg">${t.ok}</button></div></div>
+      <div class="row"><div class="lbl">${t.minKg}</div><div class="step"><input type="number" id="minkg" min="0" max="200" step="0.5" value="${pl.min_kg ?? ""}"><button class="btn small" data-act="minkg">${t.ok}</button></div></div>
     </section>
     <section class="card"><h2>${icon("scale-balance")}${t.calibration}</h2>
       <div class="row"><div class="lbl">${t.revPerKg}</div><div class="step"><input type="number" id="revkg" min="1000" max="100000" step="10" value="${pl.rev_per_kg}"><button class="btn small" data-act="revkg">${t.ok}</button></div></div>
@@ -552,6 +560,8 @@ document.addEventListener("click", async (ev) => {
     case "cleaned": if (!(await confirmDialog(false))) return; return run(() => api("pellets", { action: "cleaned" }), t.ok);
     case "revkg": return run(() => api("pellets", { action: "configure", rev_per_kg: Number(document.getElementById("revkg").value) }), t.ok);
     case "reserve": return run(() => api("pellets", { action: "configure", reserve_kg: Number(document.getElementById("reserve").value) }), t.ok);
+    case "warnkg": return run(() => api("pellets", { action: "configure", warn_kg: Number(document.getElementById("warnkg").value) }), t.ok);
+    case "minkg": return run(() => api("pellets", { action: "configure", min_kg: Number(document.getElementById("minkg").value) }), t.ok);
     case "suggest": return run(() => api("pellets", { action: "configure", apply_suggestion: true }), t.ok);
     case "cday": {
       const day = Number(v);

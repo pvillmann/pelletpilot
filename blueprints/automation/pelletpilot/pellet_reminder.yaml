@@ -1,0 +1,72 @@
+blueprint:
+  name: "PelletPilot: pellet reminder"
+  description: >-
+    Sends a notification to your phone when the pellets are running low and again when it is time to refill.
+    Uses the PelletPilot entities "Pellets low" and "Refill pellets now" (limits are set in the PelletPilot app
+    or on the device page). Works with or without a pellet level sensor.
+  domain: automation
+  source_url: https://github.com/pvillmann/pelletpilot/blob/main/blueprints/automation/pelletpilot/pellet_reminder.yaml
+  input:
+    phone:
+      name: Phone
+      description: The Home Assistant app on this phone gets the notification.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    low_entity:
+      name: Pellets low
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: pelletpilot
+    refill_entity:
+      name: Refill pellets now
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+              integration: pelletpilot
+    tank_entity:
+      name: Pellets in tank
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: pelletpilot
+
+mode: single
+
+triggers:
+  - trigger: state
+    entity_id: !input low_entity
+    from: "off"
+    to: "on"
+    id: low
+  - trigger: state
+    entity_id: !input refill_entity
+    from: "off"
+    to: "on"
+    id: refill
+
+variables:
+  tank_entity: !input tank_entity
+
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: refill
+        sequence:
+          - domain: mobile_app
+            type: notify
+            device_id: !input phone
+            title: "🔥 Refill pellets now"
+            message: "About {{ states(tank_entity) | float(0) | round(1) }} kg left in the tank."
+    default:
+      - domain: mobile_app
+        type: notify
+        device_id: !input phone
+        title: "🪵 Pellets running low"
+        message: "About {{ states(tank_entity) | float(0) | round(1) }} kg left in the tank."

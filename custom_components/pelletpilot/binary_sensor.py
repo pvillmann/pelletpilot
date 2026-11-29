@@ -17,6 +17,9 @@ RULES = {
     "brazier_dirty": ("info.brazier", lambda v: v != 0, BinarySensorDeviceClass.PROBLEM, False, None),
     "pellet_empty": ("info.pellet_sensor", lambda v: v == 11, BinarySensorDeviceClass.PROBLEM, False, None),
     "active_mode": ("info.active_mode", lambda v: v != 0, None, True, "mdi:weather-windy"),
+    # From the app's pellet bookkeeping: tank below "warning" (or level sensor tripped) / below "minimum"
+    "pellets_low": ("pellets.low", bool, BinarySensorDeviceClass.PROBLEM, False, "mdi:barrel-outline"),
+    "pellets_refill": ("pellets.refill_now", bool, BinarySensorDeviceClass.PROBLEM, False, "mdi:barrel-outline"),
 }
 
 

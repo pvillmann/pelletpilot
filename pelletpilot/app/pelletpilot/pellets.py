@@ -8,6 +8,8 @@ value. Everything else is bookkeeping:
     total kg          = total revolutions / revolutions per kg
     tank              = kg after the last refill - kg burnt since then
     since cleaning    = kg burnt since the last cleaning
+    warnings          = tank below "warning" (or the level sensor trips) / tank below "minimum"
+                        (no forecast in hours: consumption depends on weather and house, it would be a guess)
 
 Optional pellet level sensor (an MCZ accessory, field "pellet_sensor" of the info frame): 0 = off/not fitted,
 10 = level OK, 11 = pellets running low (the sensor sits at a fixed height: the "reserve"). When it switches
@@ -26,6 +28,7 @@ import time
 COUNTER_IDS = ("auger_revolutions_total", "schnecke_umdrehungen_gesamt")
 DEFAULTS = {"rev_per_kg": 15300.0, "offset": 0.0, "last_raw": None, "refill_kg": None, "refill_at": None,
             "refill_time": None, "clean_at": None, "clean_time": None,
+            "warn_kg": 4.0, "min_kg": 2.0,
             "reserve_kg": None, "reserve_correct": False, "low_at": None, "low_time": None, "suggested_rev_per_kg": None}
 SENSOR = {0: "off", 10: "ok", 11: "low"}
 SAVE_EVERY = 600  # seconds: the counter is persisted at most every 10 min (and on every reset/action)
@@ -115,6 +118,11 @@ class Pellets:
             if self.raw is None:
                 raise ValueError("no auger counter from the ESP yet")
             self.cfg["offset"] = float(values["total"]) - self.raw
+        for key in ("warn_kg", "min_kg"):
+            if key in values:
+                if not 0 <= float(values[key]) <= 200:
+                    raise ValueError(f"{key}: 0-200")
+                self.cfg[key] = float(values[key])
         for key in ("refill_kg", "refill_at", "clean_at", "reserve_kg"):
             if key in values:
                 self.cfg[key] = None if values[key] is None else float(values[key])
@@ -133,8 +141,13 @@ class Pellets:
             tank = round(c["refill_kg"] - self._kg(total - c["refill_at"]), 2)
         if total is not None and c["clean_at"] is not None:
             since_clean = round(self._kg(total - c["clean_at"]), 2)
+        low = (tank is not None and tank <= c["warn_kg"]) or self.sensor == "low"
+        refill_now = tank is not None and tank <= c["min_kg"]
         return {
             "available": total is not None,
+            "low": low if (tank is not None or self.sensor in ("ok", "low")) else None,
+            "refill_now": refill_now if tank is not None else None,
+            "warn_kg": c["warn_kg"], "min_kg": c["min_kg"],
             "revolutions": None if total is None else round(total, 1),
             "esp_counter": self.raw,
             "rev_per_kg": c["rev_per_kg"],
