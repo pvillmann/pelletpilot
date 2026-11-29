@@ -37,6 +37,21 @@
     "binary_sensor": {
       "connected": {
         "name": "Connection"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "igniter": {
+        "name": "Igniter"
+      },
+      "brazier_dirty": {
+        "name": "Burn pot dirty"
+      },
+      "pellet_empty": {
+        "name": "Pellets empty"
+      },
+      "active_mode": {
+        "name": "Active mode"
       }
     },
     "sensor": {
@@ -69,6 +84,134 @@
       },
       "ntc3_temperature": {
         "name": "Probe NTC 3"
+      },
+      "state_code": {
+        "name": "State code"
+      },
+      "active_value": {
+        "name": "Active measured"
+      },
+      "active_setpoint": {
+        "name": "Active set"
+      },
+      "active_temperature": {
+        "name": "Active temperature"
+      },
+      "pump": {
+        "name": "Pump"
+      },
+      "auger_rpm": {
+        "name": "Auger"
+      },
+      "auger_rpm_set": {
+        "name": "Auger set"
+      },
+      "fume_fan_rpm": {
+        "name": "Flue gas fan"
+      },
+      "power_level_actual": {
+        "name": "Power level actual"
+      },
+      "hours_level_1": {
+        "name": "Hours level 1"
+      },
+      "hours_level_2": {
+        "name": "Hours level 2"
+      },
+      "hours_level_3": {
+        "name": "Hours level 3"
+      },
+      "hours_level_4": {
+        "name": "Hours level 4"
+      },
+      "hours_level_5": {
+        "name": "Hours level 5"
+      },
+      "profile": {
+        "name": "Profile"
+      },
+      "database": {
+        "name": "Database id"
+      },
+      "pellet_sensor_code": {
+        "name": "Pellet sensor code"
+      },
+      "stove_clock": {
+        "name": "Stove clock"
+      },
+      "wifi_signal": {
+        "name": "ESP WiFi signal"
+      },
+      "esp_uptime": {
+        "name": "ESP uptime"
+      },
+      "auger_revolutions": {
+        "name": "Auger revolutions total"
+      },
+      "pellets_total": {
+        "name": "Pellets burnt total"
+      },
+      "pellets_tank": {
+        "name": "Pellets in tank"
+      },
+      "pellets_since_cleaning": {
+        "name": "Pellets since cleaning"
+      },
+      "last_alarm": {
+        "name": "Last alarm"
+      },
+      "valve_3way": {
+        "name": "3-way valve",
+        "state": {
+          "heating": "Heating",
+          "hot_water": "Hot water"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      },
+      "pellets_cleaned": {
+        "name": "Stove cleaned (pellet counter)"
+      }
+    }
+  },
+  "services": {
+    "pellet_refill": {
+      "name": "Pellets refilled",
+      "description": "Tank refilled: what is in it now (rest + added).",
+      "fields": {
+        "kg": {
+          "name": "Now in the tank",
+          "description": "kg in the tank after refilling"
+        }
+      }
+    },
+    "pellet_configure": {
+      "name": "Set up pellet counter",
+      "description": "Calibration and takeover of an existing count (revolutions).",
+      "fields": {
+        "rev_per_kg": {
+          "name": "Revolutions per kg",
+          "description": "Auger calibration"
+        },
+        "total": {
+          "name": "Counter total",
+          "description": "Continue counting from this total"
+        },
+        "refill_kg": {
+          "name": "Tank after last refill",
+          "description": "kg"
+        },
+        "refill_at": {
+          "name": "Counter at refill",
+          "description": "Revolutions"
+        },
+        "clean_at": {
+          "name": "Counter at cleaning",
+          "description": "Revolutions"
+        }
       }
     }
   }

@@ -114,3 +114,21 @@ def test_protected_raw_commands_need_technician(tmp_path):
         finally:
             await _close(client, engine)
     run(go())
+
+
+def test_pellets_api_and_demo_counter(tmp_path):
+    async def go():
+        client, engine, auth = await _client(tmp_path)
+        try:
+            assert engine.data["pellets"]["available"]  # the demo stove counts like the firmware
+            res = await client.post("/api/pellets", json={"action": "configure", "rev_per_kg": 15300,
+                                                          "total": 13423847.57}, headers=auth)
+            assert res.status == 200, await res.text()
+            res = await client.post("/api/pellets", json={"action": "refill", "kg": 15}, headers=auth)
+            data = await res.json()
+            assert data["tank_kg"] == 15
+            assert (await client.post("/api/pellets", json={"action": "nonsense"}, headers=auth)).status == 400
+            assert (await client.post("/api/pellets", json={"action": "refill", "kg": 1})).status == 401
+        finally:
+            await _close(client, engine)
+    run(go())

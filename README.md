@@ -30,6 +30,17 @@ PelletPilot replaces the MCZ cloud with three small pieces that run in your own 
 - **Safety in the ESP too**: dangerous commands (parameters, factory reset, component test) are refused by the
   ESP itself unless the technician mode is on. Writes are blocked for 20 s after a reboot.
 
+## Two stages
+
+| | Stage 1: ESP only | Stage 2: ESP + app (+ integration) |
+|---|---|---|
+| Home Assistant gets | the ESP's own entities (ESPHome integration): temperatures, set points, on/off, fans, alarms, auger revolution counter | everything from stage 1, plus pellets in kg (consumption, tank, since cleaning), last alarm, settings pages |
+| Extra | — | web UI, technician menu with PIN, all parameter pages, recipes, backups with restore |
+| Pellets | auger revolutions; convert to kg yourself in Home Assistant | the app converts (calibration factor), refill and cleaning via buttons/services |
+
+Rule of the project: stage 2 never offers less than stage 1. The auger counter always stays on the ESP, so no
+revolution is lost while the network is down.
+
 ## Installation
 
 1. **Flash the ESP** in the stove: [step-by-step guide](docs/flashing.md) (needs a USB-serial adapter and a
@@ -60,7 +71,7 @@ In Home Assistant add the integration manually: host of the Docker machine, port
 - **Inside Home Assistant** the web UI is only reachable through Home Assistant (ingress, admins only).
   Port 8099 is closed unless you open it.
 - **Outside** every request needs the API token (`Authorization: Bearer …`).
-- The **ESP API is encrypted** (Noise, 32-byte key). OTA updates need a password.
+- The **ESP API is encrypted** (Noise, 32-byte key). OTA updates are encrypted with the same key.
 - The **technician PIN** is stored only as a salted hash (PBKDF2, 200 000 rounds).
 
 Details: [docs/security.md](docs/security.md)

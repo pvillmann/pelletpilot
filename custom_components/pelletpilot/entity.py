@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from homeassistant.const import EntityCategory
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.device_registry import DeviceInfo
@@ -12,7 +13,7 @@ from homeassistant.helpers.entity import Entity
 
 from . import RuntimeData
 from .api import PelletPilotError
-from .const import DOMAIN
+from .const import DOMAIN, SETTING_PAGES
 
 
 def label(text: Any, language: str) -> str:
@@ -21,7 +22,13 @@ def label(text: Any, language: str) -> str:
     return str(text or "")
 
 
-def resolve(state: dict | None, source: str | None) -> Any:
+def resolve(state: dict | None, source: str | tuple | None) -> Any:
+    if isinstance(source, tuple):  # alternatives: first one that has a value
+        for alternative in source:
+            value = resolve(state, alternative)
+            if value is not None:
+                return value
+        return None
     if not state or not source:
         return None
     value: Any = state.get("data")
@@ -36,11 +43,11 @@ def resolve(state: dict | None, source: str | None) -> Any:
 
 
 def controls(runtime: RuntimeData, pages: tuple[str, ...], types: set[str]):
-    """Controls of the given types that the stove actually reports."""
+    """Controls of the given types that the stove actually reports, without danger buttons."""
     catalog = runtime.client.catalog or {}
     for page in pages:
         for control in catalog.get("pages", {}).get(page, {}).get("controls", []):
-            if control["type"] not in types:
+            if control["type"] not in types or control.get("danger"):
                 continue
             if control.get("available") and not resolve(runtime.client.state, control["available"]):
                 continue
@@ -100,8 +107,11 @@ class ControlEntity(PelletPilotEntity):
     """An entity for one control of the app catalog."""
 
     def __init__(self, runtime: RuntimeData, entry_id: str, language: str, page: str, control: dict) -> None:
-        super().__init__(runtime, entry_id, f"{page}_{control['id']}", label(control.get("label"), language))
+        name = control.get("entity_label") or control.get("label")  # entity_label: unambiguous without the page
+        super().__init__(runtime, entry_id, f"{page}_{control['id']}", label(name, language))
         self.page = page
         self.control = control
         if control.get("icon"):
             self._attr_icon = control["icon"]
+        if page in SETTING_PAGES:
+            self._attr_entity_category = EntityCategory.CONFIG

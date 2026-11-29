@@ -83,6 +83,7 @@ def build_app(engine: Engine) -> web.Application:
     r.add_post("/api/unlock", unlock)
     r.add_post("/api/lock", lock)
     r.add_post("/api/command", command)
+    r.add_post("/api/pellets", pellets)
     r.add_get("/api/backups", backups)
     r.add_post("/api/backups", backup_create)
     r.add_get("/api/backups/{name}", backup_diff)
@@ -201,6 +202,14 @@ async def unlock(request: web.Request) -> web.Response:
 async def lock(request: web.Request) -> web.Response:
     await request.app[ENGINE].lock()
     return web.json_response({"ok": True})
+
+
+async def pellets(request: web.Request) -> web.Response:
+    """Pellet bookkeeping: {"action": "refill", "kg": 15} | {"action": "cleaned"} |
+    {"action": "configure", "rev_per_kg": 15300, "total": ..., "refill_kg": ..., "refill_at": ..., "clean_at": ...}"""
+    b = await _body(request)
+    await request.app[ENGINE].pellet_action(str(b.pop("action")), b)
+    return web.json_response(request.app[ENGINE].data["pellets"])
 
 
 async def command(request: web.Request) -> web.Response:

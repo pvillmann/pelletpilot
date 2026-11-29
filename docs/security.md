@@ -9,7 +9,7 @@ PelletPilot controls a heating appliance. These are the layers that protect it.
 | Browser → app (inside Home Assistant) | Home Assistant ingress. Only logged-in Home Assistant **administrators** see the panel. The app trusts ingress requests only when it runs as a Home Assistant app (`SUPERVISOR_TOKEN` set) **and** the request comes from the Supervisor (172.30.32.2). A forged `X-Ingress-Path` header from elsewhere is not enough. |
 | Browser / integration → app (direct, port 8099) | API token, 256 bit, created on first start, stored in `/data/settings.json` (mode 0600). Compared in constant time. Port 8099 is not published in Home Assistant unless you set it under *Network*. |
 | App → ESP | ESPHome native API with **Noise encryption** (32-byte pre-shared key). Without the key nobody in your WiFi can talk to the ESP. |
-| Firmware updates | ESPHome OTA with password. |
+| Firmware updates | ESPHome OTA, encrypted with the API key. |
 
 The app speaks plain HTTP. If you open port 8099 beyond your home network, put a reverse proxy with TLS in front of it
 (or better: don't, use the Home Assistant app).

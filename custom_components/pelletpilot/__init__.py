@@ -6,8 +6,10 @@ from dataclasses import dataclass
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PORT, CONF_TOKEN, Platform
-from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady, HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+import voluptuous as vol
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.dispatcher import async_dispatcher_send
 
@@ -24,6 +26,39 @@ class RuntimeData:
 
 
 type PelletPilotConfigEntry = ConfigEntry[RuntimeData]
+
+
+CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
+_NUMBER = vol.Coerce(float)
+
+
+async def async_setup(hass: HomeAssistant, config: dict) -> bool:
+    """Services for the pellet bookkeeping in the app (one stove: the first PelletPilot entry)."""
+
+    def client() -> PelletPilotClient:
+        entries = [e for e in hass.config_entries.async_entries(DOMAIN) if getattr(e, "runtime_data", None)]
+        if not entries:
+            raise HomeAssistantError("PelletPilot is not set up")
+        return entries[0].runtime_data.client
+
+    async def call(body: dict) -> None:
+        try:
+            await client().request("pellets", body)
+        except PelletPilotError as err:
+            raise HomeAssistantError(f"PelletPilot: {err}") from err
+
+    async def refill(call_: ServiceCall) -> None:
+        await call({"action": "refill", "kg": call_.data["kg"]})
+
+    async def configure(call_: ServiceCall) -> None:
+        await call({"action": "configure", **call_.data})
+
+    hass.services.async_register(DOMAIN, "pellet_refill", refill, vol.Schema({vol.Required("kg"): _NUMBER}))
+    hass.services.async_register(DOMAIN, "pellet_configure", configure, vol.Schema({
+        vol.Optional("rev_per_kg"): _NUMBER, vol.Optional("total"): _NUMBER, vol.Optional("refill_kg"): _NUMBER,
+        vol.Optional("refill_at"): _NUMBER, vol.Optional("clean_at"): _NUMBER,
+    }))
+    return True
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry) -> bool:

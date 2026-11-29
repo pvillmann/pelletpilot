@@ -37,6 +37,21 @@
     "binary_sensor": {
       "connected": {
         "name": "Verbindung"
+      },
+      "alarm": {
+        "name": "Alarm"
+      },
+      "igniter": {
+        "name": "Zünder"
+      },
+      "brazier_dirty": {
+        "name": "Brennschale verschmutzt"
+      },
+      "pellet_empty": {
+        "name": "Pellets leer"
+      },
+      "active_mode": {
+        "name": "Active-Modus"
       }
     },
     "sensor": {
@@ -69,6 +84,134 @@
       },
       "ntc3_temperature": {
         "name": "Fühler NTC 3"
+      },
+      "state_code": {
+        "name": "Zustandscode"
+      },
+      "active_value": {
+        "name": "Active gemessen"
+      },
+      "active_setpoint": {
+        "name": "Active Soll"
+      },
+      "active_temperature": {
+        "name": "Active Temperatur"
+      },
+      "pump": {
+        "name": "Pumpe"
+      },
+      "auger_rpm": {
+        "name": "Schnecke"
+      },
+      "auger_rpm_set": {
+        "name": "Schnecke Soll"
+      },
+      "fume_fan_rpm": {
+        "name": "Abgasgebläse"
+      },
+      "power_level_actual": {
+        "name": "Leistungsstufe aktuell"
+      },
+      "hours_level_1": {
+        "name": "Stunden Stufe 1"
+      },
+      "hours_level_2": {
+        "name": "Stunden Stufe 2"
+      },
+      "hours_level_3": {
+        "name": "Stunden Stufe 3"
+      },
+      "hours_level_4": {
+        "name": "Stunden Stufe 4"
+      },
+      "hours_level_5": {
+        "name": "Stunden Stufe 5"
+      },
+      "profile": {
+        "name": "Profil"
+      },
+      "database": {
+        "name": "Datenbank-ID"
+      },
+      "pellet_sensor_code": {
+        "name": "Pelletsensor Code"
+      },
+      "stove_clock": {
+        "name": "Ofen-Uhrzeit"
+      },
+      "wifi_signal": {
+        "name": "WLAN-Signal ESP"
+      },
+      "esp_uptime": {
+        "name": "Laufzeit ESP"
+      },
+      "auger_revolutions": {
+        "name": "Schnecke Umdrehungen gesamt"
+      },
+      "pellets_total": {
+        "name": "Pellets Verbrauch gesamt"
+      },
+      "pellets_tank": {
+        "name": "Pellets im Tank"
+      },
+      "pellets_since_cleaning": {
+        "name": "Pellets seit Reinigung"
+      },
+      "last_alarm": {
+        "name": "Letzter Alarm"
+      },
+      "valve_3way": {
+        "name": "3-Wege-Ventil",
+        "state": {
+          "heating": "Heizung",
+          "hot_water": "Warmwasser"
+        }
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Aktualisieren"
+      },
+      "pellets_cleaned": {
+        "name": "Ofen gereinigt (Pellet-Zähler)"
+      }
+    }
+  },
+  "services": {
+    "pellet_refill": {
+      "name": "Pellets nachgefüllt",
+      "description": "Tank nachgefüllt: Inhalt jetzt (Rest + nachgefüllt).",
+      "fields": {
+        "kg": {
+          "name": "Inhalt jetzt",
+          "description": "kg im Tank nach dem Auffüllen"
+        }
+      }
+    },
+    "pellet_configure": {
+      "name": "Pellet-Zähler einstellen",
+      "description": "Kalibrierung und Übernahme einer bestehenden Zählung (Umdrehungen).",
+      "fields": {
+        "rev_per_kg": {
+          "name": "Umdrehungen pro kg",
+          "description": "Kalibrierfaktor der Schnecke"
+        },
+        "total": {
+          "name": "Zählerstand gesamt",
+          "description": "Ab diesem Stand weiterzählen"
+        },
+        "refill_kg": {
+          "name": "Inhalt beim letzten Auffüllen",
+          "description": "kg"
+        },
+        "refill_at": {
+          "name": "Zählerstand beim Auffüllen",
+          "description": "Umdrehungen"
+        },
+        "clean_at": {
+          "name": "Zählerstand bei Reinigung",
+          "description": "Umdrehungen"
+        }
       }
     }
   }

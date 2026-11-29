@@ -1,5 +1,13 @@
 # PelletPilot: firmware for the cloud module "WIFI2" (J5) of an MCZ Maestro stove.
-# The ESP only passes the serial protocol through. Everything else happens in the PelletPilot app.
+#
+# Two ways to use it:
+#   Stage 1 (without the app): the ESP itself gives Home Assistant the everyday entities below
+#            (ESPHome integration): temperatures, set points, on/off, fans, auger revolution counter.
+#   Stage 2 (with the PelletPilot app): the ESP also bridges the full protocol to the app, which adds
+#            the technician menu, all parameter pages, backups, a web UI and pellet consumption in kg.
+#            The app reads the auger counter from here, so the counting stays on the ESP and nothing is
+#            lost while the network is down. If you only use stage 2, you can disable the stage 1
+#            entities in Home Assistant (or delete the sensor/number/... blocks below).
 #
 # 1. Copy this file and the secrets example, fill in your WiFi.
 # 2. Generate an API key once:  openssl rand -base64 32   (or let the ESPHome dashboard do it)
@@ -53,7 +61,7 @@ api:
 
 ota:
   - platform: esphome
-    password: !secret pelletpilot_ota_password
+    encryption:                # uses the API encryption key: updates only with the key
 
 wifi:
   ssid: !secret wifi_ssid
@@ -69,6 +77,20 @@ captive_portal:
 time:
   - platform: sntp
     id: sntp_time
+
+# Auger revolutions, summed up on the ESP: the basis of the pellet consumption. The stove only reports
+# the current speed (rpm), not a counter. Counting here keeps working while WiFi or Home Assistant are
+# down. Kept in RTC memory: survives reboots and OTA, not a power cut (then the auger stands still too).
+# Stage 1: convert to kg in Home Assistant (utility_meter + template). Stage 2: the app does it.
+globals:
+  - id: auger_revolutions
+    type: double
+    restore_value: true
+    initial_value: '0'
+  - id: auger_last_ms
+    type: uint32_t
+    restore_value: false
+    initial_value: '0'
 
 uart:
   tx_pin: GPIO1
@@ -97,8 +119,109 @@ sensor:
     name: WiFi signal
     update_interval: 60s
     entity_category: diagnostic
+  - platform: uptime
+    name: Uptime
+    entity_category: diagnostic
+  # The app looks for this sensor by its name: keep "Auger revolutions total"
+  - platform: template
+    name: Auger revolutions total
+    icon: mdi:screw-lag
+    unit_of_measurement: "rev"
+    accuracy_decimals: 0
+    state_class: total_increasing
+    update_interval: 30s
+    lambda: 'return id(auger_revolutions);'
+  - platform: mcz_maestro
+    ambient_temperature: { name: Room temperature }
+    fume_temperature: { name: Flue gas temperature }
+    puffer_temperature: { name: Buffer temperature }
+    boiler_temperature: { name: Boiler temperature }
+    ntc3_temperature: { name: Probe NTC3 }
+    board_temperature: { name: Board temperature }
+    power_level: { name: Power level }
+    state_code: { name: State code }
+    fume_fan_rpm: { name: Flue gas fan }
+    auger_rpm:
+      name: Auger
+      # Right Riemann sum over the info frames (every 15 s). After a gap > 1 min (no reply from the
+      # mainboard) count only 15 s instead of stretching the last speed over the gap.
+      on_value:
+        - lambda: |-
+            const uint32_t now = millis();
+            if (id(auger_last_ms) != 0 && !std::isnan(x) && x > 0) {
+              float dt_min = (now - id(auger_last_ms)) / 60000.0f;
+              if (dt_min > 1.0f) dt_min = 0.25f;
+              id(auger_revolutions) += x * dt_min;
+            }
+            id(auger_last_ms) = now;
+    auger_rpm_set: { name: Auger set }
+    active_set: { name: Active set }
+    active_live: { name: Active measured }
+    active_temperature: { name: Active temperature }
+    pump_pwm: { name: Pump }
+    profile: { name: Profile }
+    total_hours: { name: Operating hours }
+    hours_power_1: { name: Hours level 1, accuracy_decimals: 4, state_class: total_increasing }
+    hours_power_2: { name: Hours level 2, accuracy_decimals: 4, state_class: total_increasing }
+    hours_power_3: { name: Hours level 3, accuracy_decimals: 4, state_class: total_increasing }
+    hours_power_4: { name: Hours level 4, accuracy_decimals: 4, state_class: total_increasing }
+    hours_power_5: { name: Hours level 5, accuracy_decimals: 4, state_class: total_increasing }
+    hours_to_service: { name: Hours to service }
+    ignitions: { name: Ignitions }
+    minutes_to_switch_off: { name: Minutes to shutdown }
+
+binary_sensor:
+  - platform: mcz_maestro
+    alarm: { name: Alarm }
+    brazier_dirty: { name: Burn pot dirty }
+    igniter: { name: Igniter }
+    link: { name: Mainboard connection }
+    pellet_empty: { name: Pellets empty }
+
+text_sensor:
+  - platform: mcz_maestro
+    state: { name: State }
+    datetime: { name: Stove clock }
+    firmware: { name: Mainboard firmware }
+    valve_3way: { name: 3-way valve }
+    brazier: { name: Burn pot }
+    last_alarm: { name: Last alarm }
+
+number:
+  - platform: mcz_maestro
+    puffer_setpoint: { name: Buffer set point }
+    boiler_setpoint: { name: Boiler set point }
+    setpoint: { name: Room set point }
+    power: { name: Power level set }
+    boiler_off_temperature: { name: Boiler off at }
+    boiler_on_temperature: { name: Boiler on at }
+    pump_on_temperature: { name: Pump on at }
+    puffer_hysteresis_down: { name: Buffer hysteresis down }
+    puffer_hysteresis_up: { name: Buffer hysteresis up }
+
+switch:
+  - platform: mcz_maestro
+    power: { name: Stove }
+    eco_mode: { name: Eco mode }
+    silent_mode: { name: Silent mode }
+    active_mode: { name: Active mode }
+    chronothermostat: { name: Chronothermostat }
+    technician_mode: { name: Technician mode }
+
+select:
+  - platform: mcz_maestro
+    control_mode: { name: Regulation }
+    season_mode: { name: Season }
+    fan: { name: Front fan }
+    ducted_fan_1: { name: Ducted fan 1 }
+    ducted_fan_2: { name: Ducted fan 2 }
 
 button:
+  - platform: mcz_maestro
+    refresh: { name: Refresh }
+    set_time: { name: Set stove clock }
+    reset_alarm: { name: Reset alarm }
+    brazier_cleaning: { name: Clean burn pot }
   - platform: restart
     name: Restart
     entity_category: config

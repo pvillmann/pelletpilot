@@ -27,7 +27,7 @@ class Number(ControlEntity, NumberEntity):
         self._attr_native_min_value = c["min"]
         self._attr_native_max_value = c["max"]
         self._attr_native_step = c.get("step", 1)
-        if c.get("unit") == "°C":
+        if c.get("unit") == "°C" and not c.get("scale"):
             self._attr_device_class = NumberDeviceClass.TEMPERATURE
             self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
         else:
@@ -35,7 +35,9 @@ class Number(ControlEntity, NumberEntity):
 
     @property
     def native_value(self):
-        return self.read(self.control["source"])
+        value = self.read(self.control["source"])
+        scale = self.control.get("scale", 1)  # e.g. cells in half degrees
+        return value / scale if isinstance(value, (int, float)) and scale != 1 else value
 
     async def async_set_native_value(self, value: float) -> None:
         await self.write(self.page, self.control["id"], value)

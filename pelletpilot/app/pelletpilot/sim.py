@@ -158,9 +158,17 @@ class SimTransport(Transport):
         self.device = {"name": "demo", "model": "PelletPilot demo stove", "mac": "00:00:00:00:00:00"}
         self._status(True)
 
+        counter = 4568603.5  # auger revolutions, as the PelletPilot firmware counts them
+        self._value("wifi_signal", -61.0)
+
         async def poll() -> None:
+            nonlocal counter
             while True:
                 await self._stove.fire(self._stove.info_frame(), "C|RecuperoInfo")
+                # Field 13 = auger rpm: count like the firmware does (rpm x 0.25 min per 15 s frame)
+                rpm = int(self._stove.field(13) or 0)
+                counter += rpm * 0.25
+                self._value("auger_revolutions_total", counter)
                 await asyncio.sleep(15)
 
         self._task = asyncio.create_task(poll(), name="demo stove")

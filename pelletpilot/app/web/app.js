@@ -340,7 +340,8 @@ function switchHTML(key, on) {
 
 function controlHTML(pageId, c) {
   if (c.available && !value(c.available)) return "";
-  const v = c.source ? value(c.source) : undefined;
+  const raw = c.source ? value(c.source) : undefined;
+  const v = c.scale && typeof raw === "number" ? raw / c.scale : raw;  // e.g. cells in half degrees
   if (v === null && ["value", "number"].includes(c.type) && !(c.write && "diag" in c.write)) return "";
   const key = `${pageId}:${c.id}`;
   const lbl = (extra = "") => `<div class="lbl">${esc(L(c.label))}${extra}</div>`;

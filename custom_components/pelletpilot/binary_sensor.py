@@ -1,4 +1,4 @@
-"""Connection status of the app to the ESP and the stove."""
+"""Binary sensors: connection, alarm, igniter, burn pot, pellet level (same rules as the ESP firmware)."""
 
 from __future__ import annotations
 
@@ -10,9 +10,36 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from . import PelletPilotConfigEntry
 from .entity import PelletPilotEntity
 
+# key: (source, test, device class, diagnostic, icon) - the same rules as the mcz_maestro binary sensors
+RULES = {
+    "alarm": ("info.state", lambda v: 50 <= v <= 67, BinarySensorDeviceClass.PROBLEM, False, None),
+    "igniter": ("info.igniter", lambda v: v != 0, None, True, "mdi:candle"),
+    "brazier_dirty": ("info.brazier", lambda v: v != 0, BinarySensorDeviceClass.PROBLEM, False, None),
+    "pellet_empty": ("info.pellet_sensor", lambda v: v == 11, BinarySensorDeviceClass.PROBLEM, False, None),
+    "active_mode": ("info.active_mode", lambda v: v != 0, None, True, "mdi:weather-windy"),
+}
+
 
 async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, add: AddEntitiesCallback) -> None:
-    add([Connected(entry.runtime_data, entry.entry_id)])
+    rt = entry.runtime_data
+    add([Connected(rt, entry.entry_id)] + [Rule(rt, entry.entry_id, key, *spec) for key, spec in RULES.items()])
+
+
+class Rule(PelletPilotEntity, BinarySensorEntity):
+    def __init__(self, rt, entry_id: str, key: str, source: str, test, device_class, diagnostic, icon) -> None:
+        super().__init__(rt, entry_id, key, None)
+        self._attr_translation_key = key
+        self._source, self._test = source, test
+        self._attr_device_class = device_class
+        if diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+        if icon:
+            self._attr_icon = icon
+
+    @property
+    def is_on(self) -> bool | None:
+        v = self.read(self._source)
+        return None if v is None else self._test(v)
 
 
 class Connected(PelletPilotEntity, BinarySensorEntity):

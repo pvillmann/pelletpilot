@@ -1,0 +1,25 @@
+pellet_refill:
+  fields:
+    kg:
+      required: true
+      example: 15
+      selector:
+        number: { min: 0, max: 500, step: 0.1, unit_of_measurement: kg, mode: box }
+pellet_configure:
+  fields:
+    rev_per_kg:
+      example: 15300
+      selector:
+        number: { min: 1000, max: 100000, step: 1, mode: box }
+    total:
+      selector:
+        number: { min: 0, max: 1000000000, step: 0.1, mode: box }
+    refill_kg:
+      selector:
+        number: { min: 0, max: 500, step: 0.1, unit_of_measurement: kg, mode: box }
+    refill_at:
+      selector:
+        number: { min: 0, max: 1000000000, step: 0.1, mode: box }
+    clean_at:
+      selector:
+        number: { min: 0, max: 1000000000, step: 0.1, mode: box }

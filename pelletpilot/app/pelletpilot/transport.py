@@ -21,9 +21,18 @@ class Transport:
         self.device: dict = {}
         self._on_frame: FrameCallback | None = None
         self._on_status: Callable[[], None] | None = None
+        self._on_value: Callable[[str, float], None] | None = None
+        # Sensor values the ESP measures itself (auger counter, WiFi signal, uptime), by object id
+        self.values: dict[str, float] = {}
 
-    def set_callbacks(self, on_frame: FrameCallback, on_status: Callable[[], None]) -> None:
-        self._on_frame, self._on_status = on_frame, on_status
+    def set_callbacks(self, on_frame: FrameCallback, on_status: Callable[[], None],
+                      on_value: Callable[[str, float], None] | None = None) -> None:
+        self._on_frame, self._on_status, self._on_value = on_frame, on_status, on_value
+
+    def _value(self, object_id: str, value: float) -> None:
+        self.values[object_id] = value
+        if self._on_value:
+            self._on_value(object_id, value)
 
     def _status(self, connected: bool) -> None:
         if connected != self.connected:
@@ -58,6 +67,7 @@ class EspTransport(Transport):
         self._host, self._port, self._key, self._password = host, port, key or None, password or ""
         self._client = None
         self._services: dict = {}
+        self._sensors: dict[int, str] = {}  # entity key -> object id
         self._task: asyncio.Task | None = None
         self._stop = asyncio.Event()
 
@@ -89,13 +99,17 @@ class EspTransport(Transport):
                 info = await client.device_info()
                 self.device = {"name": info.name, "model": info.model, "mac": info.mac_address,
                                "esphome": info.esphome_version, "project": info.project_name}
-                _, services = await client.list_entities_services()
+                entities, services = await client.list_entities_services()
                 self._services = {s.name: s for s in services}
+                from aioesphomeapi import SensorInfo
+
+                self._sensors = {e.key: e.object_id for e in entities if isinstance(e, SensorInfo)}
                 missing = [n for n in ("mcz_command", "mcz_technician") if n not in self._services]
                 if missing:
                     _LOGGER.error("ESP %s has no action %s: update its configuration (see docs)",
                                   info.name, ", ".join(missing))
                 client.subscribe_service_calls(self._on_service_call)
+                client.subscribe_states(self._on_state)
                 self._client = client
                 self._status(True)
                 _LOGGER.info("Connected to ESP %s (%s)", info.name, self._host)
@@ -115,6 +129,11 @@ class EspTransport(Transport):
             except TimeoutError:
                 pass
             delay = min(delay * 2, 60)
+
+    def _on_state(self, state) -> None:
+        object_id = self._sensors.get(state.key)
+        if object_id and not getattr(state, "missing_state", False) and state.state == state.state:  # not NaN
+            self._value(object_id, float(state.state))
 
     def _on_service_call(self, call) -> None:
         if call.service == "esphome.mcz_frame" and self._on_frame:

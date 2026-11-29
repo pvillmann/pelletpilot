@@ -29,6 +29,17 @@ PelletPilot ersetzt die MCZ-Cloud durch drei kleine Bausteine in deinem eigenen 
 - **Schutz auch im ESP**: Gefährliche Befehle (Parameter, Werksreset, Bauteiltest) lehnt der ESP selbst ab,
   solange der Techniker-Modus aus ist. Nach einem Neustart wird 20 s lang nichts geschrieben.
 
+## Zwei Stufen
+
+| | Stufe 1: nur ESP | Stufe 2: ESP + App (+ Integration) |
+|---|---|---|
+| Home Assistant bekommt | die Entitäten des ESP selbst (ESPHome-Integration): Temperaturen, Sollwerte, Ein/Aus, Lüfter, Alarme, Schneckenzähler | alles aus Stufe 1, dazu Pellets in kg (Verbrauch, Tank, seit Reinigung), letzter Alarm, Einstellseiten |
+| Zusätzlich | — | Weboberfläche, Techniker-Menü mit PIN, alle Parameterseiten, Rezepte, Backups mit Wiederherstellung |
+| Pellets | Schneckenumdrehungen; Umrechnung in kg selbst in Home Assistant | die App rechnet um (Kalibrierfaktor), Nachfüllen und Reinigung per Knopf/Dienst |
+
+Regel des Projekts: Stufe 2 kann nie weniger als Stufe 1. Der Schneckenzähler bleibt immer auf dem ESP, damit bei
+Netzausfall keine Umdrehung verloren geht.
+
 ## Installation
 
 1. **ESP im Ofen flashen**: [Schritt-für-Schritt-Anleitung](docs/flashing.de.md) (USB-Seriell-Adapter und
@@ -59,7 +70,7 @@ In Home Assistant die Integration von Hand hinzufügen: Host des Docker-Rechners
 - **In Home Assistant** ist die Oberfläche nur über Home Assistant erreichbar (Ingress, nur Administratoren).
   Port 8099 ist zu, solange du ihn nicht öffnest.
 - **Außerhalb** braucht jede Anfrage das API-Token (`Authorization: Bearer …`).
-- Die **ESP-API ist verschlüsselt** (Noise, 32-Byte-Schlüssel). OTA-Updates brauchen ein Passwort.
+- Die **ESP-API ist verschlüsselt** (Noise, 32-Byte-Schlüssel). OTA-Updates sind mit demselben Schlüssel verschlüsselt.
 - Die **Techniker-PIN** wird nur als gesalzener Hash gespeichert (PBKDF2, 200 000 Runden).
 
 Details: [docs/security.md](docs/security.md)

@@ -39,6 +39,14 @@ class Store:
         os.chmod(tmp, 0o600)
         tmp.replace(f)
 
+    def section(self, name: str) -> dict:
+        """A named part of settings.json (e.g. "pellets"), as a copy."""
+        return dict(self._settings.get(name) or {})
+
+    def save_section(self, name: str, data: dict) -> None:
+        self._settings[name] = data
+        self._write("settings.json", self._settings)
+
     @property
     def instance_id(self) -> str:
         """Stable id of this installation (unique id of the Home Assistant config entry)."""

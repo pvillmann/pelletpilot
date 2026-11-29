@@ -36,9 +36,12 @@ def _temp(key, label, source, param, lo, hi, step=0.5):
             "step": step, "write": {"param": param, "scale": 2}}
 
 
-def _hyst(key, label, extra, cell, lo=0, hi=20):
-    return {"id": key, "type": "number", "label": label, "source": f"extra.{extra}", "unit": "K", "min": lo,
-            "max": hi, "step": 1, "write": {"cell": cell, "bytes": 1}}
+def _hyst(key, label, extra, cell, lo=0, hi=20, scale=1, unit="", entity_label=None):
+    """Hysteresis cell. scale=2: the cell counts in half degrees (shown in K, written x 2).
+    Without a verified unit the raw value is shown without a unit."""
+    return {"id": key, "type": "number", "label": label, "source": f"extra.{extra}", "unit": unit, "min": lo / scale,
+            "max": hi / scale, "step": 1 / scale, "scale": scale, "write": {"cell": cell, "bytes": 1, "scale": scale},
+            **({"entity_label": entity_label} if entity_label else {})}
 
 
 FANS = [{"value": v, "label": _l(t, t)} for v, t in ((0, "OFF"), (1, "1"), (2, "2"), (3, "3"), (4, "4"), (5, "5"), (6, "AUTO"))]
@@ -84,7 +87,7 @@ PAGES: dict[str, dict] = {
         "icon": "mdi:clock-edit",
         "controls": [
             {"id": "clock", "type": "value", "label": _l("Uhr des Ofens", "Stove clock"), "source": "info.clock"},
-            {"id": "sync_time", "type": "button", "label": _l("Mit Home Assistant stellen", "Set from Home Assistant"), "write": {"set_time": True}},
+            {"id": "sync_time", "type": "button", "label": _l("Mit Home Assistant stellen", "Set from Home Assistant"), "entity_label": _l("Uhrzeit setzen", "Set stove clock"), "write": {"set_time": True}},
         ],
     },
     "units": {
@@ -130,16 +133,18 @@ PAGES: dict[str, dict] = {
         "icon": "mdi:leaf",
         "controls": [
             {"id": "eco_stop", "type": "toggle", "label": _l("Eco Stop", "Eco stop"), "source": "info.eco_stop", "write": {"param": 41, "on": 1, "off": 0}},
-            {"id": "eco_stop_delay", "type": "number", "label": _l("Verzögerung", "Delay"), "source": "extra.eco_stop_delay", "unit": "s", "min": 60, "max": 1800, "step": 60, "write": {"cell": 148, "bytes": 2}},
-            _hyst("eco_stop_hysteresis_down", _l("Hysterese unten", "Hysteresis down"), "eco_stop_hysteresis_down", 294),
-            _hyst("eco_stop_hysteresis_up", _l("Hysterese oben", "Hysteresis up"), "eco_stop_hysteresis_up", 295),
+            {"id": "eco_stop_delay", "type": "number", "label": _l("Verzögerung", "Delay"), "entity_label": _l("Eco-Stop Verzögerung", "Eco stop delay"), "source": "extra.eco_stop_delay", "unit": "s", "min": 60, "max": 1800, "step": 60, "write": {"cell": 148, "bytes": 2}},
+            _hyst("eco_stop_hysteresis_down", _l("Hysterese unten", "Hysteresis down"), "eco_stop_hysteresis_down", 294, hi=5, unit="K",
+                  entity_label=_l("Eco-Stop Hysterese unten", "Eco stop hysteresis down")),
+            _hyst("eco_stop_hysteresis_up", _l("Hysterese oben", "Hysteresis up"), "eco_stop_hysteresis_up", 295,
+                  entity_label=_l("Eco-Stop Hysterese oben", "Eco stop hysteresis up")),
         ],
     },
     "sleep": {
         "label": _l("Sleep", "Sleep"),
         "icon": "mdi:sleep",
         "controls": [
-            {"id": "sleep", "type": "number", "label": _l("Ausschalten in", "Switch off in"), "source": "info.sleep", "unit": "min", "min": 0, "max": 1440, "step": 10, "write": {"param": 57}},
+            {"id": "sleep", "type": "number", "label": _l("Ausschalten in", "Switch off in"), "entity_label": _l("Sleep", "Sleep"), "source": "info.sleep", "unit": "min", "min": 0, "max": 1440, "step": 10, "write": {"param": 57}},
             {"id": "sleep_off", "type": "button", "label": _l("Sleep beenden", "Cancel sleep"), "write": {"param": 57, "value": 0}},
         ],
     },
@@ -148,9 +153,9 @@ PAGES: dict[str, dict] = {
         "icon": "mdi:calendar-clock",
         "controls": [
             {"id": "chrono", "type": "toggle", "label": _l("Chronothermostat", "Chronothermostat"), "source": "info.chrono", "write": {"param": 1111, "on": 1, "off": 0}},
-            {"id": "chrono_t1", "type": "number", "label": "T1", "source": "chrono.t1", "unit": "°C", "min": 5, "max": 33, "step": 1, "write": {"param": 1108}},
-            {"id": "chrono_t2", "type": "number", "label": "T2", "source": "chrono.t2", "unit": "°C", "min": 6, "max": 34, "step": 1, "write": {"param": 1109}},
-            {"id": "chrono_t3", "type": "number", "label": "T3", "source": "chrono.t3", "unit": "°C", "min": 7, "max": 35, "step": 1, "write": {"param": 1110}},
+            {"id": "chrono_t1", "type": "number", "label": "T1", "entity_label": "Chrono T1", "source": "chrono.t1", "unit": "°C", "min": 5, "max": 33, "step": 1, "write": {"param": 1108}},
+            {"id": "chrono_t2", "type": "number", "label": "T2", "entity_label": "Chrono T2", "source": "chrono.t2", "unit": "°C", "min": 6, "max": 34, "step": 1, "write": {"param": 1109}},
+            {"id": "chrono_t3", "type": "number", "label": "T3", "entity_label": "Chrono T3", "source": "chrono.t3", "unit": "°C", "min": 7, "max": 35, "step": 1, "write": {"param": 1110}},
             {"id": "chrono_week", "type": "chrono"},
         ],
     },
@@ -182,7 +187,7 @@ PAGES: dict[str, dict] = {
     "season": {
         "label": _l("Sommer / Winter", "Summer / winter"),
         "icon": "mdi:sun-snowflake-variant",
-        "controls": [{"id": "summer_mode", "type": "select", "label": _l("Betrieb", "Mode"), "source": "info.summer_mode",
+        "controls": [{"id": "summer_mode", "type": "select", "label": _l("Betrieb", "Mode"), "entity_label": _l("Sommer/Winter", "Summer/winter"), "source": "info.summer_mode",
                       "options": [{"value": 0, "label": _l("Winter", "Winter")}, {"value": 1, "label": _l("Sommer", "Summer")}], "write": {"param": 58}}],
     },
     "pellet_sensor": {
@@ -217,8 +222,8 @@ PAGES: dict[str, dict] = {
             _hyst("room_hysteresis_up", _l("Raum Hysterese oben", "Room hysteresis up"), "room_hysteresis_up", 289),
             _hyst("boiler_hysteresis_down", _l("Kessel Hysterese unten", "Boiler hysteresis down"), "boiler_hysteresis_down", 296),
             _hyst("boiler_hysteresis_up", _l("Kessel Hysterese oben", "Boiler hysteresis up"), "boiler_hysteresis_up", 297),
-            _hyst("puffer_hysteresis_down", _l("Puffer Hysterese unten", "Buffer hysteresis down"), "puffer_hysteresis_down", 298),
-            _hyst("puffer_hysteresis_up", _l("Puffer Hysterese oben", "Buffer hysteresis up"), "puffer_hysteresis_up", 299),
+            _hyst("puffer_hysteresis_down", _l("Puffer Hysterese unten", "Buffer hysteresis down"), "puffer_hysteresis_down", 298, scale=2, unit="K"),
+            _hyst("puffer_hysteresis_up", _l("Puffer Hysterese oben", "Buffer hysteresis up"), "puffer_hysteresis_up", 299, scale=2, unit="K"),
             _hyst("tank_hysteresis_down", _l("Boiler Hysterese unten", "Tank hysteresis down"), "tank_hysteresis_down", 300),
             _hyst("tank_hysteresis_up", _l("Boiler Hysterese oben", "Tank hysteresis up"), "tank_hysteresis_up", 301),
         ],

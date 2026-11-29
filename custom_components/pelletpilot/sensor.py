@@ -1,28 +1,44 @@
-"""Sensors: temperatures, stove state, brazier and diagnostic values."""
+"""Sensors: temperatures, state, pellets, operating data and the ESP's own values."""
 
 from __future__ import annotations
 
 from homeassistant.components.sensor import SensorDeviceClass, SensorEntity, SensorStateClass
-from homeassistant.const import EntityCategory, UnitOfTemperature
+from homeassistant.const import EntityCategory, UnitOfTemperature, UnitOfTime
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from . import PelletPilotConfigEntry
-from .const import DIAGNOSTIC_VALUES, ENTITY_PAGES, PROBE_VALUES
-from .entity import ControlEntity, PelletPilotEntity, controls, label
+from .const import ENTITY_PAGES, PROBE_VALUES, VALUES
+from .entity import ControlEntity, PelletPilotEntity, controls, label, resolve
 
 BRAZIER = {0: "clean", 100: "closing", 101: "opening"}
+DEVICE_CLASS = {"°C": SensorDeviceClass.TEMPERATURE, "kg": SensorDeviceClass.WEIGHT, "h": SensorDeviceClass.DURATION,
+                "s": SensorDeviceClass.DURATION, "min": SensorDeviceClass.DURATION, "dBm": SensorDeviceClass.SIGNAL_STRENGTH}
+UNIT = {"°C": UnitOfTemperature.CELSIUS, "h": UnitOfTime.HOURS, "s": UnitOfTime.SECONDS, "min": UnitOfTime.MINUTES}
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, add: AddEntitiesCallback) -> None:
     rt = entry.runtime_data
+    state = rt.client.state
     lang = (hass.config.language or "en")[:2]
-    entities: list[SensorEntity] = [StateSensor(rt, entry.entry_id, lang), BrazierSensor(rt, entry.entry_id)]
-    entities += [ValueSensor(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"value"})]
-    info = ((rt.client.state or {}).get("data") or {}).get("info") or {}
-    entities += [DiagnosticSensor(rt, entry.entry_id, key, unit, icon) for key, (unit, icon) in DIAGNOSTIC_VALUES.items() if info.get(key) is not None]
-    entities += [ProbeSensor(rt, entry.entry_id, key, tkey) for key, tkey in PROBE_VALUES.items() if info.get(key) is not None]
+    own_sources = {s for v in VALUES.values() for s in (v[0] if isinstance(v[0], tuple) else (v[0],))}
+    entities: list[SensorEntity] = [StateSensor(rt, entry.entry_id, lang), BrazierSensor(rt, entry.entry_id),
+                                    ValveSensor(rt, entry.entry_id), LastAlarmSensor(rt, entry.entry_id, lang)]
+    entities += [ValueSensor(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"value"})
+                 if c.get("source") not in own_sources]
+    # Pellet and ESP values appear as soon as the ESP delivers them; everything else only if the stove has it
+    entities += [InfoSensor(rt, entry.entry_id, key, *spec) for key, spec in VALUES.items()
+                 if resolve(state, spec[0]) is not None or key.startswith(("pellets_", "auger_revolutions"))]
+    entities += [ProbeSensor(rt, entry.entry_id, key, tkey) for key, tkey in PROBE_VALUES.items()
+                 if resolve(state, f"info.{key}") is not None]
     add(entities)
+
+
+def _apply_unit(entity: SensorEntity, unit: str | None) -> None:
+    if unit:
+        entity._attr_native_unit_of_measurement = UNIT.get(unit, unit)
+        if unit in DEVICE_CLASS:
+            entity._attr_device_class = DEVICE_CLASS[unit]
 
 
 class ValueSensor(ControlEntity, SensorEntity):
@@ -30,15 +46,31 @@ class ValueSensor(ControlEntity, SensorEntity):
 
     def __init__(self, *args) -> None:
         super().__init__(*args)
-        if self.control.get("unit") == "°C":
-            self._attr_device_class = SensorDeviceClass.TEMPERATURE
-            self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-        else:
-            self._attr_native_unit_of_measurement = self.control.get("unit")
+        _apply_unit(self, self.control.get("unit"))
 
     @property
     def native_value(self):
         return self.read(self.control["source"])
+
+
+class InfoSensor(PelletPilotEntity, SensorEntity):
+    """A value from the app's data, defined in const.VALUES."""
+
+    def __init__(self, rt, entry_id: str, key: str, source, unit, icon, state_class, diagnostic) -> None:
+        super().__init__(rt, entry_id, key, None)
+        self._attr_translation_key = key
+        self._source = source
+        _apply_unit(self, unit)
+        if icon:
+            self._attr_icon = icon
+        if state_class:
+            self._attr_state_class = SensorStateClass(state_class)
+        if diagnostic:
+            self._attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    @property
+    def native_value(self):
+        return self.read(self._source)
 
 
 class StateSensor(PelletPilotEntity, SensorEntity):
@@ -76,25 +108,43 @@ class BrazierSensor(PelletPilotEntity, SensorEntity):
         return None if v is None else BRAZIER.get(v, "dirty")
 
 
-class DiagnosticSensor(PelletPilotEntity, SensorEntity):
-    _attr_entity_category = EntityCategory.DIAGNOSTIC
+class ValveSensor(PelletPilotEntity, SensorEntity):
+    """3-way valve: heating or domestic hot water (same as the ESP's text sensor)."""
 
-    def __init__(self, rt, entry_id: str, key: str, unit: str | None, icon: str) -> None:
-        super().__init__(rt, entry_id, key, None)
-        self._attr_translation_key = key
-        self._key = key
-        self._attr_icon = icon
-        if unit == "°C":
-            self._attr_device_class = SensorDeviceClass.TEMPERATURE
-            self._attr_native_unit_of_measurement = UnitOfTemperature.CELSIUS
-        elif unit:
-            self._attr_native_unit_of_measurement = unit
-        if key in ("hours_total", "ignitions"):
-            self._attr_state_class = SensorStateClass.TOTAL_INCREASING
+    _attr_device_class = SensorDeviceClass.ENUM
+    _attr_options = ["heating", "hot_water"]
+    _attr_translation_key = "valve_3way"
+    _attr_icon = "mdi:valve"
+
+    def __init__(self, rt, entry_id: str) -> None:
+        super().__init__(rt, entry_id, "valve_3way", None)
 
     @property
     def native_value(self):
-        return self.read(f"info.{self._key}")
+        v = self.read("info.valve_3way")
+        return None if v is None else ("hot_water" if v == 1 else "heating")
+
+
+class LastAlarmSensor(PelletPilotEntity, SensorEntity):
+    _attr_translation_key = "last_alarm"
+    _attr_icon = "mdi:alert-circle-outline"
+
+    def __init__(self, rt, entry_id: str, lang: str) -> None:
+        super().__init__(rt, entry_id, "last_alarm", None)
+        self._lang = lang
+
+    @property
+    def native_value(self):
+        alarms = ((self.client.state or {}).get("data") or {}).get("alarms") or []
+        if not alarms:
+            return None
+        text = (self.client.catalog or {}).get("states", {}).get(str(alarms[0]["code"]))
+        return label(text, self._lang) if text else f"Code {alarms[0]['code']}"
+
+    @property
+    def extra_state_attributes(self):
+        alarms = ((self.client.state or {}).get("data") or {}).get("alarms") or []
+        return {"time": alarms[0]["time"], "code": alarms[0]["code"]} if alarms else {}
 
 
 class ProbeSensor(PelletPilotEntity, SensorEntity):

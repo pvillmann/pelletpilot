@@ -10,6 +10,7 @@ from typing import Any
 
 from . import protocol as p
 from .catalog import catalog, is_technician_write, parameter_pages
+from .pellets import COUNTER_IDS, Pellets
 from .store import Store
 from .transport import Transport
 
@@ -36,7 +37,7 @@ class Engine:
         self.technician_until: datetime | None = None
         self.data: dict[str, Any] = {
             "info": {}, "params": {}, "extra": {}, "chrono": {}, "alarms": [], "versions": {},
-            "database_names": {}, "probes": {}, "pages": {},
+            "database_names": {}, "probes": {}, "pages": {}, "esp": {}, "pellets": {},
         }
         self.last_frame: datetime | None = None
         self.log: list[dict] = []
@@ -44,7 +45,9 @@ class Engine:
         self._listeners: list[Callable[[set[str]], None]] = []
         self._lock = asyncio.Lock()
         self._tasks: list[asyncio.Task] = []
-        transport.set_callbacks(self._on_frame, lambda: self._notify({"connection"}))
+        self.pellets = Pellets(lambda: store.section("pellets"), lambda d: store.save_section("pellets", d))
+        self.data["pellets"] = self.pellets.snapshot()
+        transport.set_callbacks(self._on_frame, lambda: self._notify({"connection"}), self._on_value)
 
     # ---------------------------------------------------------------- lifecycle
     async def start(self) -> None:
@@ -126,6 +129,29 @@ class Engine:
             else:
                 return None
         return value
+
+    # ---------------------------------------------------------------- values measured by the ESP
+    def _on_value(self, object_id: str, value: float) -> None:
+        """Sensor values of the ESP itself: auger counter (pellets), WiFi signal, uptime."""
+        self.data["esp"][object_id] = value
+        changed = {"esp"}
+        if object_id in COUNTER_IDS:
+            self.pellets.update(value)
+            self.data["pellets"] = self.pellets.snapshot()
+            changed.add("pellets")
+        self._notify(changed)
+
+    async def pellet_action(self, action: str, values: dict) -> None:
+        if action == "refill":
+            self.pellets.refill(float(values["kg"]))
+        elif action == "cleaned":
+            self.pellets.cleaned()
+        elif action == "configure":
+            self.pellets.configure(values)
+        else:
+            raise ValueError(f"unknown action {action}")
+        self.data["pellets"] = self.pellets.snapshot()
+        self._notify({"pellets"})
 
     # ---------------------------------------------------------------- frames
     def _on_frame(self, frame_text: str, command: str) -> None:
@@ -236,7 +262,7 @@ class Engine:
             command = p.diagnostics(write["diag"], int(write.get("value", value)))
         elif "cell" in write:
             await self.backup("auto: before cell " + str(write["cell"]))
-            command = p.write_database(write["cell"], write.get("bytes", 1), int(value))
+            command = p.write_database(write["cell"], write.get("bytes", 1), int(round(float(value) * write.get("scale", 1))))
         elif "command" in write:
             command = write["command"]
         else:

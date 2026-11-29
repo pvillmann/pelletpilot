@@ -272,15 +272,18 @@ AUX_NUMBERS = {
             )
         ),
     ),
+    # Buffer hysteresis: cells 298/299 count in half degrees (raw 20 = 10 K). Verified on an
+    # M°HYDRO 1.44: re-ignition at set point - 10 with raw 20, shutdown at set point + 1.5 with
+    # raw 2 (stove switches above set point + 1). Boiler/tank/room hysteresis: unit not verified.
     "puffer_hysteresis_down": (
-        RAW,
+        HALF,
         AUX_EXTRA,
         16,
         298,
         1,
         0,
-        20,
-        1,
+        10,
+        0.5,
         _box(
             number.number_schema(
                 MczNumber,
@@ -291,14 +294,14 @@ AUX_NUMBERS = {
         ),
     ),
     "puffer_hysteresis_up": (
-        RAW,
+        HALF,
         AUX_EXTRA,
         17,
         299,
         1,
         0,
-        20,
-        1,
+        10,
+        0.5,
         _box(
             number.number_schema(
                 MczNumber,
