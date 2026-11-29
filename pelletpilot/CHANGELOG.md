@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.4
+
+- Only what the stove has: fans that are not fitted (e.g. ducted fans on a hydro stove) and the silent mode
+  (if not supported) are hidden in the web UI and do not become Home Assistant entities, as in the MCZ app.
+  Each fan only offers the speeds the stove allows (OFF/AUTO/min–max); the fan page disappears without fans.
+
 ## 0.2.3
 
 - Web UI: the stove switch on the home page was invisible (no size outside flex rows).

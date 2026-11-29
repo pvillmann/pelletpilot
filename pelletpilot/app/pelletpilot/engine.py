@@ -9,7 +9,7 @@ import logging
 from typing import Any
 
 from . import protocol as p
-from .catalog import catalog, is_technician_write, parameter_pages
+from .catalog import catalog, fan_options, is_technician_write, parameter_pages
 from .pellets import COUNTER_IDS, Pellets
 from .store import Store
 from .transport import Transport
@@ -252,6 +252,13 @@ class Engine:
 
     async def write_control(self, page_id: str, control_id: str, value: Any) -> None:
         _, control = self.find_control(page_id, control_id)
+        if "fan" in control and value is not None:
+            fans = (self.data.get("params") or {}).get("fans") or []
+            fan = fans[control["fan"]] if control["fan"] < len(fans) else None
+            if fan is not None and not fan.get("fitted"):
+                raise StoveError("not_fitted")
+            if int(value) not in {o["value"] for o in fan_options(fan)}:
+                raise StoveError("out_of_range: fan option")
         if control.get("type") == "number" and value is not None and not control["min"] <= float(value) <= control["max"]:
             raise StoveError(f"out_of_range: {control['min']}-{control['max']}")
         await self.write(control["write"], value)

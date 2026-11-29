@@ -20,7 +20,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, 
 class Select(ControlEntity, SelectEntity):
     def __init__(self, rt, entry_id, lang, page, control) -> None:
         super().__init__(rt, entry_id, lang, page, control)
-        self._by_value = {o["value"]: label(o["label"], lang) for o in control["options"]}
+        options = control["options"]
+        if "fan" in control:  # only the speeds this fan allows (OFF/AUTO/min..max), as in the MCZ app
+            fans = (((rt.client.state or {}).get("data") or {}).get("params") or {}).get("fans") or []
+            fan = fans[control["fan"]] if control["fan"] < len(fans) else None
+            if fan:
+                lo, hi = fan.get("min") or 1, fan.get("max") or 5
+                options = [o for o in options if (o["value"] == 0 and fan.get("off"))
+                           or (o["value"] == 6 and fan.get("auto")) or lo <= o["value"] <= hi]
+        self._by_value = {o["value"]: label(o["label"], lang) for o in options}
         self._by_label = {v: k for k, v in self._by_value.items()}
         self._attr_options = list(self._by_value.values())
 

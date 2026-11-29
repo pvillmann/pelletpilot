@@ -46,6 +46,16 @@ def _hyst(key, label, extra, cell, lo=0, hi=20, scale=1, unit="", entity_label=N
 
 FANS = [{"value": v, "label": _l(t, t)} for v, t in ((0, "OFF"), (1, "1"), (2, "2"), (3, "3"), (4, "4"), (5, "5"), (6, "AUTO"))]
 
+
+def fan_options(fan: dict | None) -> list[dict]:
+    """The speeds a fitted fan allows, as the MCZ app shows them: OFF and AUTO only if the stove permits them,
+    levels between its min and max. Without parameters (not read yet) all options."""
+    if not fan:
+        return FANS
+    lo, hi = fan.get("min") or 1, fan.get("max") or 5
+    return [o for o in FANS if (o["value"] == 0 and fan.get("off")) or (o["value"] == 6 and fan.get("auto"))
+            or lo <= o["value"] <= hi]
+
 # --------------------------------------------------------------------------- pages
 PAGES: dict[str, dict] = {
     "home": {
@@ -75,10 +85,10 @@ PAGES: dict[str, dict] = {
         "label": _l("Lüfter", "Fans"),
         "icon": "mdi:fan",
         "controls": [
-            {"id": "fan_front", "type": "select", "label": _l("Frontlüfter", "Front fan"), "source": "info.fan_front", "options": FANS, "write": {"param": 37}},
-            {"id": "fan_ducted_1", "type": "select", "label": _l("Kanalventilator 1", "Ducted fan 1"), "source": "info.fan_ducted_1", "options": FANS, "write": {"param": 38}},
-            {"id": "fan_ducted_2", "type": "select", "label": _l("Kanalventilator 2", "Ducted fan 2"), "source": "info.fan_ducted_2", "options": FANS, "write": {"param": 39}},
-            {"id": "silent_mode", "type": "toggle", "label": _l("Silent-Modus", "Silent mode"), "source": "info.silent_mode", "write": {"param": 45, "on": 1, "off": 0}},
+            {"id": "fan_front", "type": "select", "label": _l("Frontlüfter", "Front fan"), "source": "info.fan_front", "options": FANS, "fan": 0, "available": "params.fans.0.fitted", "write": {"param": 37}},
+            {"id": "fan_ducted_1", "type": "select", "label": _l("Kanalventilator 1", "Ducted fan 1"), "source": "info.fan_ducted_1", "options": FANS, "fan": 1, "available": "params.fans.1.fitted", "write": {"param": 38}},
+            {"id": "fan_ducted_2", "type": "select", "label": _l("Kanalventilator 2", "Ducted fan 2"), "source": "info.fan_ducted_2", "options": FANS, "fan": 2, "available": "params.fans.2.fitted", "write": {"param": 39}},
+            {"id": "silent_mode", "type": "toggle", "label": _l("Silent-Modus", "Silent mode"), "source": "info.silent_mode", "available": "params.silent_available", "write": {"param": 45, "on": 1, "off": 0}},
         ],
     },
     # ---------------------------------------------------------------- Grundeinstellung

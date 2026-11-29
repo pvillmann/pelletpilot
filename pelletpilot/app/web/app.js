@@ -202,7 +202,7 @@ function render() {
   document.documentElement.dataset.theme = S.theme === "auto" ? "" : S.theme;
   document.documentElement.lang = S.lang;
   if (S.needLogin) { $app.innerHTML = renderLogin(); return; }
-  const tabs = [["home", "fireplace", t.home], ["fans", "fan", t.fans], ["menu", "menu", t.menu], ["tech", S.state?.technician ? "lock-open-variant" : "lock", t.tech], ["more", "cog", t.more]];
+  const tabs = [["home", "fireplace", t.home], ...(hasFans() ? [["fans", "fan", t.fans]] : []), ["menu", "menu", t.menu], ["tech", S.state?.technician ? "lock-open-variant" : "lock", t.tech], ["more", "cog", t.more]];
   const tab = S.view[0].tab;
   $app.innerHTML = `
     <div class="shell">
@@ -369,7 +369,7 @@ function controlHTML(pageId, c) {
       return `<div class="row">${lbl()}${switchHTML(key, on)}</div>`;
     }
     case "select":
-      return `<div class="row stack">${lbl()}<div class="seg">${c.options.map((o) => `<button class="${o.value === Number(v) ? "on" : ""}" data-act="select" data-key="${key}" data-v="${o.value}">${esc(L(o.label))}</button>`).join("")}</div></div>`;
+      return `<div class="row stack">${lbl()}<div class="seg">${(c.fan != null ? fanOptions(c) : c.options).map((o) => `<button class="${o.value === Number(v) ? "on" : ""}" data-act="select" data-key="${key}" data-v="${o.value}">${esc(L(o.label))}</button>`).join("")}</div></div>`;
     case "number":
       return `<div class="row">${lbl(`<small>${c.min}–${c.max}${c.unit ? " " + c.unit : ""}</small>`)}
         <div class="step"><button data-act="step" data-key="${key}" data-v="-1">−</button><input type="number" inputmode="decimal" data-num="${key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${v ?? ""}"><button data-act="step" data-key="${key}" data-v="1">+</button></div></div>`;
@@ -389,6 +389,15 @@ function controlHTML(pageId, c) {
     default: return "";
   }
 }
+
+// The speeds a fitted fan allows (same rule as the MCZ app and the server): OFF/AUTO only if permitted, min..max
+function fanOptions(c) {
+  const fan = S.state?.data?.params?.fans?.[c.fan];
+  if (!fan) return c.options;
+  const lo = fan.min || 1, hi = fan.max || 5;
+  return c.options.filter((o) => (o.value === 0 && fan.off) || (o.value === 6 && fan.auto) || (o.value >= lo && o.value <= hi));
+}
+const hasFans = () => { const f = S.state?.data?.params?.fans; return !f || f.some((x) => x.fitted); };
 
 function tableHTML(obj, isInfo = false) {
   if (!obj || !Object.keys(obj).length) return `<div class="empty">${t.noData}</div>`;

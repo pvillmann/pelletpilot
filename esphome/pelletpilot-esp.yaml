@@ -203,7 +203,7 @@ switch:
   - platform: mcz_maestro
     power: { name: Stove }
     eco_mode: { name: Eco mode }
-    silent_mode: { name: Silent mode }
+    silent_mode: { name: Silent mode }       # not every stove has it (the app hides it automatically)
     active_mode: { name: Active mode }
     chronothermostat: { name: Chronothermostat }
     technician_mode: { name: Technician mode }
@@ -213,6 +213,8 @@ select:
     control_mode: { name: Regulation }
     season_mode: { name: Season }
     fan: { name: Front fan }
+    # Only for stoves with ducted fans (warm air through ducts into other rooms): delete these two lines
+    # if your stove has none. The app and its integration hide them automatically.
     ducted_fan_1: { name: Ducted fan 1 }
     ducted_fan_2: { name: Ducted fan 2 }
 

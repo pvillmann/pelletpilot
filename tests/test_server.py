@@ -132,3 +132,31 @@ def test_pellets_api_and_demo_counter(tmp_path):
         finally:
             await _close(client, engine)
     run(go())
+
+
+def test_fan_options_follow_the_stove():
+    from pelletpilot.catalog import fan_options
+
+    values = lambda fan: [o["value"] for o in fan_options(fan)]  # noqa: E731
+    assert values(None) == [0, 1, 2, 3, 4, 5, 6]  # parameters not read yet: everything
+    assert values({"fitted": True, "min": 1, "max": 5, "auto": 1, "off": 1}) == [0, 1, 2, 3, 4, 5, 6]
+    assert values({"fitted": True, "min": 2, "max": 4, "auto": 0, "off": 0}) == [2, 3, 4]
+
+
+def test_writing_a_fan_that_is_not_fitted_is_refused(tmp_path):
+    async def go():
+        client, engine, auth = await _client(tmp_path)
+        try:
+            engine.data["params"] = {"fans": [
+                {"fitted": True, "min": 1, "max": 5, "auto": 1, "off": 0},
+                {"fitted": False, "min": 1, "max": 5, "auto": 0, "off": 0},
+                {"fitted": False, "min": 1, "max": 5, "auto": 0, "off": 0}]}
+            res = await client.post("/api/write", json={"page": "fans", "control": "fan_ducted_1", "value": 3}, headers=auth)
+            assert (await res.json())["error"] == "not_fitted"
+            res = await client.post("/api/write", json={"page": "fans", "control": "fan_front", "value": 0}, headers=auth)
+            assert (await res.json())["error"].startswith("out_of_range")  # OFF not allowed for this fan
+            res = await client.post("/api/write", json={"page": "fans", "control": "fan_front", "value": 6}, headers=auth)
+            assert res.status == 200
+        finally:
+            await _close(client, engine)
+    run(go())
