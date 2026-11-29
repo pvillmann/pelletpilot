@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1
+
+- Optional pellet level sensor (MCZ accessory): state off / OK / running low like the MCZ app (10/11); event when
+  the reserve is reached; optional correction of the tank estimate to the reserve; suggested calibration
+  (revolutions per kg) from "refill → sensor trips". Not tested on a stove with the sensor yet.
+- Pellets page in the web UI: tank, consumption, refill, cleaned, calibration, reserve; tank on the home page.
+- "Pellets empty" is "Pellets running low" (the sensor is a reserve sensor).
+
 ## 0.2.0
 
 - Two stages: the ESP firmware brings the everyday entities and the auger counter (stage 1); app + integration

@@ -176,7 +176,7 @@ binary_sensor:
     brazier_dirty: { name: Burn pot dirty }
     igniter: { name: Igniter }
     link: { name: Mainboard connection }
-    pellet_empty: { name: Pellets empty }
+    pellet_empty: { name: Pellets running low }   # optional level sensor (MCZ accessory)
 
 text_sensor:
   - platform: mcz_maestro

@@ -25,6 +25,11 @@ const T = {
     errors: { technician_required: "Dafür ist der Techniker-Modus nötig", offline: "Ofen nicht erreichbar", wrong_pin: "Falsche PIN",
       pin_not_set: "Noch keine PIN festgelegt", read_only: "Nur lesbar", unauthorized: "Nicht angemeldet" },
     setpoint: "Soll", shutdown: "bis Abschaltung", power: "Leistung",
+    pellets: "Pellets", tank: "Im Tank", total: "Verbrauch gesamt", sinceClean: "Seit Reinigung", revolutions: "Schneckenumdrehungen",
+    refill: "Aufgefüllt", refillHint: "Was jetzt im Tank ist (Rest + nachgefüllt)", cleaned: "Ofen gereinigt", calibration: "Kalibrierung",
+    revPerKg: "Umdrehungen pro kg", sensor: "Pellet-Sensor", reserve: "Reserve beim Ansprechen (kg)", reserveCorrect: "Tank am Sensor korrigieren",
+    suggestion: "Vorschlag aus dem letzten Tank", apply: "Übernehmen", noCounter: "Noch kein Schneckenzähler vom ESP. Er kommt mit der PelletPilot-Firmware.",
+    sensorState: { off: "Sensor aus", ok: "Füllstand OK", low: "Pellets fast aufgebraucht" }, lastRefill: "Zuletzt aufgefüllt",
   },
   en: {
     home: "Home", fans: "Fans", menu: "Menu", tech: "Technician", more: "More",
@@ -48,6 +53,11 @@ const T = {
     errors: { technician_required: "This needs the technician mode", offline: "Stove not reachable", wrong_pin: "Wrong PIN",
       pin_not_set: "No PIN set yet", read_only: "Read-only", unauthorized: "Not signed in" },
     setpoint: "set", shutdown: "to shutdown", power: "Power",
+    pellets: "Pellets", tank: "In the tank", total: "Burnt total", sinceClean: "Since cleaning", revolutions: "Auger revolutions",
+    refill: "Refilled", refillHint: "What is in the tank now (rest + added)", cleaned: "Stove cleaned", calibration: "Calibration",
+    revPerKg: "Revolutions per kg", sensor: "Pellet sensor", reserve: "Reserve when it trips (kg)", reserveCorrect: "Correct tank at the sensor",
+    suggestion: "Suggestion from the last tank", apply: "Apply", noCounter: "No auger counter from the ESP yet. It comes with the PelletPilot firmware.",
+    sensorState: { off: "Sensor off", ok: "Level OK", low: "Pellets running low" }, lastRefill: "Last refill",
   },
 };
 
@@ -252,7 +262,7 @@ function viewHTML() {
   switch (v.tab) {
     case "home": return homeHTML();
     case "fans": return controlsCard("fans");
-    case "menu": return menuHTML(S.catalog.menu.filter((m) => m.items && !m.technician));
+    case "menu": return `<section class="card">${item("pellets", "grain", t.pellets)}</section>` + menuHTML(S.catalog.menu.filter((m) => m.items && !m.technician));
     case "tech": return menuHTML(S.catalog.menu.filter((m) => m.technician), true) + techExtras();
     case "more": return moreHTML();
   }
@@ -271,6 +281,7 @@ function homeHTML() {
   const rest = page.controls.filter((c) => !["state", "power"].includes(c.id) && c.type !== "value");
   return `<div class="duo">
       <section class="card"><div class="power"><div><h3>${t.stove}</h3><p>${esc(stateText(info.state))}</p>
+        ${S.state.data.pellets?.tank_kg != null ? `<p style="margin-top:6px">${icon("barrel", "i")} ${t.tank}: <b>${fmt(S.state.data.pellets.tank_kg, "kg", 1)}</b></p>` : ""}
         <div style="margin-top:12px">${switchHTML("home:power", on)}</div></div>${ring}</div></section>
       <section class="card">${rest.map((c) => controlHTML("home", c)).join("")}</section>
     </div>`;
@@ -325,6 +336,7 @@ function pageHTML(id) {
     return head(pg.icon, `${t.parameters}: ${L(pg.label)}`) + paramHTML(no);
   }
   if (id === "backups") return head("backup-restore", t.backups) + backupsHTML();
+  if (id === "pellets") return head("grain", t.pellets) + pelletsHTML();
   const page = S.catalog.pages[id];
   return head(page.icon, L(page.label)) + controlsCard(id);
 }
@@ -347,7 +359,7 @@ function controlHTML(pageId, c) {
   const lbl = (extra = "") => `<div class="lbl">${esc(L(c.label))}${extra}</div>`;
   switch (c.type) {
     case "value":
-      return `<div class="row">${lbl()}<div class="val">${fmt(v, c.unit)}</div></div>`;
+      return `<div class="row">${lbl()}<div class="val">${c.map && v != null ? esc(L(c.map[v]) || v) : fmt(v, c.unit)}</div></div>`;
     case "hint":
       return `<p class="hint ${c.danger ? "danger" : ""}">${icon(c.danger ? "alert" : "information")}<span>${esc(L(c.label))}</span></p>`;
     case "toggle": {
@@ -446,6 +458,28 @@ function backupsHTML() {
     <section class="card">${list.length ? list.map((b) => `<button class="item" data-act="diff" data-v="${esc(b.name)}"><span class="ico">${icon("history")}</span><span>${esc(new Date(b.time).toLocaleString(S.lang))}<small style="display:block;color:var(--muted);font-size:12px">${esc(b.reason)}</small></span>${icon("chevron-right", "i chev")}</button>`).join("") : `<div class="empty">${t.noData}</div>`}</section>`;
 }
 
+function pelletsHTML() {
+  const pl = S.state.data.pellets || {};
+  if (!pl.available) return `<section class="card"><p class="hint">${icon("information")}<span>${t.noCounter}</span></p></section>`;
+  const row = (k, v) => `<div class="row"><div class="lbl">${esc(k)}</div><div class="val">${v}</div></div>`;
+  const sensorOn = pl.sensor && pl.sensor !== "off";
+  return `<section class="card">
+      ${row(t.tank, fmt(pl.tank_kg, "kg", 1))}${row(t.total, fmt(pl.total_kg, "kg", 1))}${row(t.sinceClean, fmt(pl.since_cleaning_kg, "kg", 1))}
+      ${row(t.revolutions, fmt(pl.revolutions))}${pl.refill_time ? row(t.lastRefill, esc(new Date(pl.refill_time).toLocaleString(S.lang))) : ""}
+      ${sensorOn ? row(t.sensor, esc(t.sensorState[pl.sensor] || pl.sensor)) : ""}
+    </section>
+    <section class="card"><h2>${icon("barrel")}${t.refill}</h2>
+      <div class="row"><div class="lbl">${t.refillHint}</div><div class="step"><input type="number" id="refill" min="0" max="500" step="0.5" value="${pl.refill_kg ?? ""}"><button class="btn small" data-act="refill">${t.ok}</button></div></div>
+      <div class="row"><button class="btn ghost wide" data-act="cleaned">${icon("broom")}${t.cleaned}</button></div>
+    </section>
+    <section class="card"><h2>${icon("scale-balance")}${t.calibration}</h2>
+      <div class="row"><div class="lbl">${t.revPerKg}</div><div class="step"><input type="number" id="revkg" min="1000" max="100000" step="10" value="${pl.rev_per_kg}"><button class="btn small" data-act="revkg">${t.ok}</button></div></div>
+      ${pl.suggested_rev_per_kg ? `<div class="row"><div class="lbl">${t.suggestion}<small>${fmt(pl.suggested_rev_per_kg)}</small></div><button class="btn small" data-act="suggest">${t.apply}</button></div>` : ""}
+      ${sensorOn ? `<div class="row"><div class="lbl">${t.reserve}</div><div class="step"><input type="number" id="reserve" min="0" max="100" step="0.5" value="${pl.reserve_kg ?? ""}"><button class="btn small" data-act="reserve">${t.ok}</button></div></div>
+      <div class="row"><div class="lbl">${t.reserveCorrect}</div>${switchHTML("pellets:reserve_correct", pl.reserve_correct)}</div>` : ""}
+    </section>`;
+}
+
 async function loadBackups() { try { S.backups = await api("backups"); render(); } catch (e) { toast(errText(e), true); } }
 
 function renderLogin() {
@@ -514,6 +548,11 @@ document.addEventListener("click", async (ev) => {
       return render();
     }
     case "brush": S.brush = Number(v); return render();
+    case "refill": return run(() => api("pellets", { action: "refill", kg: Number(document.getElementById("refill").value) }), t.ok);
+    case "cleaned": if (!(await confirmDialog(false))) return; return run(() => api("pellets", { action: "cleaned" }), t.ok);
+    case "revkg": return run(() => api("pellets", { action: "configure", rev_per_kg: Number(document.getElementById("revkg").value) }), t.ok);
+    case "reserve": return run(() => api("pellets", { action: "configure", reserve_kg: Number(document.getElementById("reserve").value) }), t.ok);
+    case "suggest": return run(() => api("pellets", { action: "configure", apply_suggestion: true }), t.ok);
     case "cday": {
       const day = Number(v);
       const slots = (S.chrono || S.state.data.chrono.days)[day];
@@ -566,6 +605,7 @@ async function commitNumber(key) {
 
 document.addEventListener("change", (ev) => {
   const el = ev.target;
+  if (el.dataset.toggle === "pellets:reserve_correct") { run(() => api("pellets", { action: "configure", reserve_correct: el.checked }), t.ok); return; }
   if (el.dataset.toggle) { const [p, c] = controlOf(el.dataset.toggle); write(p, c.id, el.checked); }
   if (el.dataset.num) commitNumber(el.dataset.num);
 });

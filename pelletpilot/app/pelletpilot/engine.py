@@ -173,6 +173,9 @@ class Engine:
         kind = frame.type
         if kind == p.TYPE_INFO:
             self.data["info"] = p.decode_info(frame).as_dict()
+            if self.pellets.sensor_code(self.data["info"].get("pellet_sensor")):
+                self.data["pellets"] = self.pellets.snapshot()
+                return {"info", "pellets"}
             return {"info"}
         if kind == p.TYPE_DATABASE and command.startswith("C|RecuperoBancaDati|"):
             page = int(command.rsplit("|", 1)[1])

@@ -8,6 +8,12 @@ value. Everything else is bookkeeping:
     total kg          = total revolutions / revolutions per kg
     tank              = kg after the last refill - kg burnt since then
     since cleaning    = kg burnt since the last cleaning
+
+Optional pellet level sensor (an MCZ accessory, field "pellet_sensor" of the info frame): 0 = off/not fitted,
+10 = level OK, 11 = pellets running low (the sensor sits at a fixed height: the "reserve"). When it switches
+to "low" we remember the counter. With a known reserve (kg left when the sensor trips) this gives
+  - an optional correction of the estimated tank content (tank = reserve), and
+  - a suggested calibration: revolutions since the last refill / kg burnt since then.
 """
 
 from __future__ import annotations
@@ -19,7 +25,9 @@ import time
 # Object ids of the counter on the ESP: PelletPilot firmware, and the German name used by early setups
 COUNTER_IDS = ("auger_revolutions_total", "schnecke_umdrehungen_gesamt")
 DEFAULTS = {"rev_per_kg": 15300.0, "offset": 0.0, "last_raw": None, "refill_kg": None, "refill_at": None,
-            "refill_time": None, "clean_at": None, "clean_time": None}
+            "refill_time": None, "clean_at": None, "clean_time": None,
+            "reserve_kg": None, "reserve_correct": False, "low_at": None, "low_time": None, "suggested_rev_per_kg": None}
+SENSOR = {0: "off", 10: "ok", 11: "low"}
 SAVE_EVERY = 600  # seconds: the counter is persisted at most every 10 min (and on every reset/action)
 
 
@@ -28,6 +36,7 @@ class Pellets:
         self._save = save
         self.cfg = {**DEFAULTS, **load()}
         self.raw: float | None = None
+        self.sensor: str | None = None  # off / ok / low, None = unknown
         self._saved = 0.0
 
     # ---------------------------------------------------------------- counter
@@ -54,6 +63,29 @@ class Pellets:
 
     def _kg(self, revolutions: float | None) -> float | None:
         return None if revolutions is None else revolutions / self.cfg["rev_per_kg"]
+
+    # ---------------------------------------------------------------- level sensor
+    def sensor_code(self, code: int | None) -> bool:
+        """Pellet sensor value from the info frame. Returns True when its state changed."""
+        state = None if code is None else SENSOR.get(int(code), f"code {code}")
+        if state == self.sensor:
+            return False
+        before, self.sensor = self.sensor, state
+        if state == "low" and before == "ok" and self.total is not None:
+            self._reserve_reached()
+        return True
+
+    def _reserve_reached(self) -> None:
+        c, total = self.cfg, self.total
+        c.update(low_at=total, low_time=_now())
+        if c["reserve_kg"] is not None and c["refill_kg"] is not None and c["refill_at"] is not None:
+            burnt = c["refill_kg"] - c["reserve_kg"]
+            if burnt >= 5:  # only meaningful after a real refill
+                c["suggested_rev_per_kg"] = round((total - c["refill_at"]) / burnt)
+        if c["reserve_correct"] and c["reserve_kg"] is not None:
+            # re-anchor the estimate: now there is exactly the reserve in the tank
+            c.update(refill_kg=c["reserve_kg"], refill_at=total, refill_time=c["low_time"])
+        self._persist(force=True)
 
     # ---------------------------------------------------------------- actions
     def refill(self, kg: float) -> None:
@@ -83,9 +115,13 @@ class Pellets:
             if self.raw is None:
                 raise ValueError("no auger counter from the ESP yet")
             self.cfg["offset"] = float(values["total"]) - self.raw
-        for key in ("refill_kg", "refill_at", "clean_at"):
+        for key in ("refill_kg", "refill_at", "clean_at", "reserve_kg"):
             if key in values:
                 self.cfg[key] = None if values[key] is None else float(values[key])
+        if "reserve_correct" in values:
+            self.cfg["reserve_correct"] = bool(values["reserve_correct"])
+        if values.get("apply_suggestion") and self.cfg["suggested_rev_per_kg"]:
+            self.cfg["rev_per_kg"] = float(self.cfg["suggested_rev_per_kg"])
         self._persist(force=True)
 
     # ---------------------------------------------------------------- view
@@ -106,6 +142,8 @@ class Pellets:
             "tank_kg": tank,
             "since_cleaning_kg": since_clean,
             "refill_kg": c["refill_kg"], "refill_time": c["refill_time"], "clean_time": c["clean_time"],
+            "sensor": self.sensor, "reserve_kg": c["reserve_kg"], "reserve_correct": c["reserve_correct"],
+            "low_time": c["low_time"], "suggested_rev_per_kg": c["suggested_rev_per_kg"],
         }
 
 

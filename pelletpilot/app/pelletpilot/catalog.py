@@ -193,7 +193,14 @@ PAGES: dict[str, dict] = {
     "pellet_sensor": {
         "label": _l("Pellet-Sensor", "Pellet sensor"),
         "icon": "mdi:grain",
-        "controls": [{"id": "pellet_sensor", "type": "toggle", "label": _l("Pellet-Sensor", "Pellet sensor"), "source": "info.pellet_sensor", "write": {"param": 148, "on": 1, "off": 0}}],
+        "controls": [
+            {"id": "pellet_sensor_hint", "type": "hint", "label": _l(
+                "Füllstandsensor im Tank (Zubehör von MCZ). Meldet, wenn die Pellets fast aufgebraucht sind. Ohne Sensor ausgeschaltet lassen.",
+                "Level sensor in the tank (MCZ accessory). Reports when the pellets are running low. Leave off without a sensor.")},
+            {"id": "pellet_sensor", "type": "toggle", "label": _l("Pellet-Sensor", "Pellet sensor"), "source": "info.pellet_sensor", "write": {"param": 148, "on": 1, "off": 0}},
+            {"id": "pellet_level", "type": "value", "label": _l("Füllstand laut Sensor", "Level by sensor"), "source": "pellets.sensor",
+             "map": {"off": _l("Sensor aus", "Sensor off"), "ok": _l("OK", "OK"), "low": _l("Pellets fast aufgebraucht", "Pellets running low")}},
+        ],
     },
     "brazier": {
         "label": _l("Brennschale reinigen", "Brazier cleaning"),

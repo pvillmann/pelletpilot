@@ -44,6 +44,7 @@ VALUES = {
     "pellets_total": ("pellets.total_kg", "kg", "mdi:grain", "total_increasing", False),
     "pellets_tank": ("pellets.tank_kg", "kg", "mdi:barrel", "measurement", False),
     "pellets_since_cleaning": ("pellets.since_cleaning_kg", "kg", "mdi:broom", "measurement", False),
+    "pellets_suggested_rev_per_kg": ("pellets.suggested_rev_per_kg", None, "mdi:scale-balance", None, True),
 }
 # Temperature probes shown as normal measurements (name neutral: what NTC3 measures depends on the installation)
 PROBE_VALUES = {"tank_temperature": "ntc3_temperature"}

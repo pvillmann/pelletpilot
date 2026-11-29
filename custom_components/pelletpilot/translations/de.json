@@ -48,7 +48,7 @@
         "name": "Brennschale verschmutzt"
       },
       "pellet_empty": {
-        "name": "Pellets leer"
+        "name": "Pellets fast aufgebraucht"
       },
       "active_mode": {
         "name": "Active-Modus"
@@ -166,6 +166,9 @@
           "heating": "Heizung",
           "hot_water": "Warmwasser"
         }
+      },
+      "pellets_suggested_rev_per_kg": {
+        "name": "Kalibriervorschlag (U/kg)"
       }
     },
     "button": {
@@ -211,6 +214,18 @@
         "clean_at": {
           "name": "Zählerstand bei Reinigung",
           "description": "Umdrehungen"
+        },
+        "reserve_kg": {
+          "name": "Reserve (kg)",
+          "description": "Was beim Ansprechen des Pellet-Sensors noch im Tank ist"
+        },
+        "reserve_correct": {
+          "name": "Tank am Sensor korrigieren",
+          "description": "Wenn der Sensor anspricht, Tankinhalt auf die Reserve setzen"
+        },
+        "apply_suggestion": {
+          "name": "Kalibriervorschlag übernehmen",
+          "description": "Umdrehungen pro kg aus dem letzten Tank (Auffüllen bis Sensor) übernehmen"
         }
       }
     }

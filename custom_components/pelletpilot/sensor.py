@@ -24,8 +24,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, 
     own_sources = {s for v in VALUES.values() for s in (v[0] if isinstance(v[0], tuple) else (v[0],))}
     entities: list[SensorEntity] = [StateSensor(rt, entry.entry_id, lang), BrazierSensor(rt, entry.entry_id),
                                     ValveSensor(rt, entry.entry_id), LastAlarmSensor(rt, entry.entry_id, lang)]
-    entities += [ValueSensor(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"value"})
-                 if c.get("source") not in own_sources]
+    entities += [(MapSensor if c.get("map") else ValueSensor)(rt, entry.entry_id, lang, page, c)
+                 for page, c in controls(rt, ENTITY_PAGES, {"value"}) if c.get("source") not in own_sources]
     # Pellet and ESP values appear as soon as the ESP delivers them; everything else only if the stove has it
     entities += [InfoSensor(rt, entry.entry_id, key, *spec) for key, spec in VALUES.items()
                  if resolve(state, spec[0]) is not None or key.startswith(("pellets_", "auger_revolutions"))]
@@ -51,6 +51,19 @@ class ValueSensor(ControlEntity, SensorEntity):
     @property
     def native_value(self):
         return self.read(self.control["source"])
+
+
+class MapSensor(ControlEntity, SensorEntity):
+    """A value shown as text (e.g. the pellet level sensor: off / OK / running low)."""
+
+    def __init__(self, rt, entry_id, lang, page, control) -> None:
+        super().__init__(rt, entry_id, lang, page, control)
+        self._lang = lang
+
+    @property
+    def native_value(self):
+        v = self.read(self.control["source"])
+        return None if v is None else label(self.control["map"].get(v, v), self._lang)
 
 
 class InfoSensor(PelletPilotEntity, SensorEntity):

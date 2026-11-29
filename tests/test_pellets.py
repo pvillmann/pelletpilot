@@ -53,3 +53,39 @@ def test_refill_and_cleaning():
     assert s["since_cleaning_kg"] == 2.5
     with pytest.raises(ValueError):
         pel.configure({"rev_per_kg": 5})
+
+
+def test_level_sensor_reserve_suggestion_and_correction():
+    pel, _ = make({"rev_per_kg": 15000})
+    assert pel.sensor_code(0) and pel.snapshot()["sensor"] == "off"
+    pel.update(0)
+    pel.sensor_code(10)
+    pel.refill(15)
+    pel.configure({"reserve_kg": 3, "reserve_correct": True})
+    # the stove really needs 16000 rev/kg: 12 kg burnt until the sensor trips
+    pel.update(12 * 16000)
+    assert pel.snapshot()["tank_kg"] == pytest.approx(15 - 12 * 16000 / 15000, abs=0.01)  # estimate drifted
+    assert pel.sensor_code(11)
+    s = pel.snapshot()
+    assert s["sensor"] == "low" and s["low_time"]
+    assert s["suggested_rev_per_kg"] == 16000
+    assert s["tank_kg"] == 3  # corrected to the reserve
+    pel.configure({"apply_suggestion": True})
+    assert pel.snapshot()["rev_per_kg"] == 16000
+
+
+def test_level_sensor_without_reserve_only_reports():
+    pel, _ = make({"rev_per_kg": 15000})
+    pel.update(1000)
+    pel.refill(15)
+    pel.sensor_code(10)
+    pel.update(1000 + 150000)
+    pel.sensor_code(11)
+    s = pel.snapshot()
+    assert s["sensor"] == "low" and s["suggested_rev_per_kg"] is None
+    assert s["tank_kg"] == 5  # unchanged estimate
+    # no reserve event when the app starts while the sensor already says "low"
+    pel2, _ = make({"rev_per_kg": 15000})
+    pel2.update(5)
+    pel2.sensor_code(11)
+    assert pel2.snapshot()["low_time"] is None

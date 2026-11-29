@@ -48,7 +48,7 @@
         "name": "Burn pot dirty"
       },
       "pellet_empty": {
-        "name": "Pellets empty"
+        "name": "Pellets running low"
       },
       "active_mode": {
         "name": "Active mode"
@@ -166,6 +166,9 @@
           "heating": "Heating",
           "hot_water": "Hot water"
         }
+      },
+      "pellets_suggested_rev_per_kg": {
+        "name": "Suggested calibration (rev/kg)"
       }
     },
     "button": {
@@ -211,6 +214,18 @@
         "clean_at": {
           "name": "Counter at cleaning",
           "description": "Revolutions"
+        },
+        "reserve_kg": {
+          "name": "Reserve (kg)",
+          "description": "What is left in the tank when the pellet sensor trips"
+        },
+        "reserve_correct": {
+          "name": "Correct tank at the sensor",
+          "description": "When the sensor trips, set the tank content to the reserve"
+        },
+        "apply_suggestion": {
+          "name": "Apply suggested calibration",
+          "description": "Use the revolutions per kg measured from the last refill to the sensor"
         }
       }
     }

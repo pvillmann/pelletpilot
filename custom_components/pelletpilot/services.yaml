@@ -23,3 +23,12 @@ pellet_configure:
     clean_at:
       selector:
         number: { min: 0, max: 1000000000, step: 0.1, mode: box }
+    reserve_kg:
+      selector:
+        number: { min: 0, max: 100, step: 0.5, unit_of_measurement: kg, mode: box }
+    reserve_correct:
+      selector:
+        boolean:
+    apply_suggestion:
+      selector:
+        boolean:

@@ -57,8 +57,10 @@ and protection.
 
 ## 3. App
 
-- [ ] Pellet consumption from the auger revolutions (calibration: kg per 1000 revolutions), tank level, refill
-      button, statistics.
+- [x] Pellet consumption from the auger revolutions (calibration), tank level, refill, cleaning (0.2.0).
+- [x] Optional pellet level sensor: running-low state, tank correction, suggested calibration (0.2.1).
+- [ ] Verify the pellet level sensor on a stove that has one (values 0/10/11 from the MCZ app).
+- [ ] Statistics per day/week in the web UI.
 - [ ] Alarms as notifications (HA: event + repair issue; standalone: webhook / ntfy).
 - [ ] History charts in the web UI (temperatures, power, state) without the HA recorder.
 - [ ] Several stoves in one app.

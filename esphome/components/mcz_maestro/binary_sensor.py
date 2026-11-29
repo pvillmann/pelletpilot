@@ -44,7 +44,7 @@ BINARY_SENSORS = {
         0,
         binary_sensor.binary_sensor_schema(device_class=DEVICE_CLASS_PROBLEM),
     ),
-    # Pellet level sensor reporting an empty tank (11)
+    # Optional pellet level sensor (MCZ accessory): 10 = level OK, 11 = pellets running low
     "pellet_empty": (
         47,
         EQUALS,
