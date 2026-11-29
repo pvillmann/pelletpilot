@@ -272,18 +272,19 @@ AUX_NUMBERS = {
             )
         ),
     ),
-    # Buffer hysteresis: cells 298/299 count in half degrees (raw 20 = 10 K). Verified on an
-    # M°HYDRO 1.44: re-ignition at set point - 10 with raw 20, shutdown at set point + 1.5 with
-    # raw 2 (stove switches above set point + 1). Boiler/tank/room hysteresis: unit not verified.
+    # Buffer hysteresis: cells 298/299 count in whole degrees (raw 20 = 20 K). Verified on an
+    # M°HYDRO 1.44: with raw 20 and set point 68 the stove re-ignited from standby at 47.5 °C
+    # three times (23.11., 24.11., 29.11.2026), long after the flue gas was below 60 °C.
+    # Boiler/tank/room hysteresis: unit not verified.
     "puffer_hysteresis_down": (
-        HALF,
+        RAW,
         AUX_EXTRA,
         16,
         298,
         1,
         0,
-        10,
-        0.5,
+        20,
+        1,
         _box(
             number.number_schema(
                 MczNumber,
@@ -294,14 +295,14 @@ AUX_NUMBERS = {
         ),
     ),
     "puffer_hysteresis_up": (
-        HALF,
+        RAW,
         AUX_EXTRA,
         17,
         299,
         1,
         0,
-        10,
-        0.5,
+        20,
+        1,
         _box(
             number.number_schema(
                 MczNumber,

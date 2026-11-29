@@ -37,7 +37,8 @@ def _temp(key, label, source, param, lo, hi, step=0.5):
 
 
 def _hyst(key, label, extra, cell, lo=0, hi=20, scale=1, unit="", entity_label=None):
-    """Hysteresis cell. scale=2: the cell counts in half degrees (shown in K, written x 2).
+    """Hysteresis cell. scale>1 would mean the cell counts in fractions of a degree (shown in K, written x scale).
+    The buffer hysteresis cells count in whole degrees (raw 20 = 20 K, verified on a stove).
     Without a verified unit the raw value is shown without a unit."""
     return {"id": key, "type": "number", "label": label, "source": f"extra.{extra}", "unit": unit, "min": lo / scale,
             "max": hi / scale, "step": 1 / scale, "scale": scale, "write": {"cell": cell, "bytes": 1, "scale": scale},
@@ -247,8 +248,8 @@ PAGES: dict[str, dict] = {
             _hyst("room_hysteresis_up", _l("Raum Hysterese oben", "Room hysteresis up"), "room_hysteresis_up", 289),
             _hyst("boiler_hysteresis_down", _l("Kessel Hysterese unten", "Boiler hysteresis down"), "boiler_hysteresis_down", 296),
             _hyst("boiler_hysteresis_up", _l("Kessel Hysterese oben", "Boiler hysteresis up"), "boiler_hysteresis_up", 297),
-            _hyst("puffer_hysteresis_down", _l("Puffer Hysterese unten", "Buffer hysteresis down"), "puffer_hysteresis_down", 298, scale=2, unit="K"),
-            _hyst("puffer_hysteresis_up", _l("Puffer Hysterese oben", "Buffer hysteresis up"), "puffer_hysteresis_up", 299, scale=2, unit="K"),
+            _hyst("puffer_hysteresis_down", _l("Puffer Hysterese unten", "Buffer hysteresis down"), "puffer_hysteresis_down", 298, unit="K"),
+            _hyst("puffer_hysteresis_up", _l("Puffer Hysterese oben", "Buffer hysteresis up"), "puffer_hysteresis_up", 299, unit="K"),
             _hyst("tank_hysteresis_down", _l("Boiler Hysterese unten", "Tank hysteresis down"), "tank_hysteresis_down", 300),
             _hyst("tank_hysteresis_up", _l("Boiler Hysterese oben", "Tank hysteresis up"), "tank_hysteresis_up", 301),
         ],

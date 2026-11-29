@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.7
+
+- Fix: the buffer hysteresis cells count in **whole degrees**, not half degrees (raw 20 = 20 K). 0.2.0–0.2.6
+  showed half the value (10 K instead of 20 K) and would have written twice the value. Verified on a stove:
+  three re-ignitions from standby at set point − 20 (47.5 °C at set point 68). Applies to the app and the ESP
+  component (`puffer_hysteresis_down/up` back to 0–20 °C, step 1).
+
 ## 0.2.6
 
 - WiFi room probes (MCZ accessory) only when paired: the page appears only with at least one probe, each probe
@@ -46,7 +53,7 @@
   offer at least the same (stage 2). Verified on a real stove: 38 of 38 values identical.
 - Pellets in kg in the app: auger counter from the ESP, counter resets carried over, refill/cleaning,
   calibration; services `pelletpilot.pellet_refill` and `pelletpilot.pellet_configure` (takeover of an existing count).
-- Buffer hysteresis in °C: the cells count in half degrees (verified by measurements on a stove).
+- Buffer hysteresis in °C: the cells count in half degrees (wrong, corrected in 0.2.7: whole degrees).
 - Integration: about 90 entities (settings pages, operating data, alarms, pellets); probe NTC3 named neutrally.
 - ESP firmware: encrypted OTA instead of a password.
 

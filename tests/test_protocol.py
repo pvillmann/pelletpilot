@@ -150,3 +150,25 @@ def test_wifi_probes_only_when_paired():
     assert info["wifi_probes"] == [22.0, None, None]
     assert info["wifi_probes_fitted"] == [True, True, False]
     assert info["wifi_probes_connected"] == [True, False, False]
+
+
+def test_buffer_hysteresis_whole_degrees():
+    """Buffer hysteresis cells count in whole degrees (raw 20 = 20 K, verified on a stove)."""
+    from pelletpilot import catalog
+
+    found = {}
+
+    def walk(o):
+        if isinstance(o, dict):
+            if o.get("id") in ("puffer_hysteresis_down", "puffer_hysteresis_up") and "write" in o:
+                found[o["id"]] = o
+            for v in o.values():
+                walk(v)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v)
+
+    walk(catalog.catalog())
+    assert set(found) == {"puffer_hysteresis_down", "puffer_hysteresis_up"}
+    for c in found.values():
+        assert c["scale"] == 1 and c["write"]["scale"] == 1 and c["max"] == 20 and c["step"] == 1
