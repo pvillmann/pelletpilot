@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.3
+
+- Web UI: the stove switch on the home page was invisible (no size outside flex rows).
+- Browsers revalidate the UI files, so an update is visible without clearing the cache.
+- Docs: all variants (ESP, ESP + app, hotspot, cloud) with a feature table and screenshots.
+
 ## 0.2.2
 
 - Pellet warnings from the calculated tank content, with or without a level sensor: "Pellets low" (below the

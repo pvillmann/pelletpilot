@@ -3,6 +3,8 @@
 <p align="center"><b>Dein MCZ-Maestro-Pelletofen in Home Assistant. Lokal, vollständig, ohne MCZ-Cloud.</b></p>
 <p align="center"><a href="README.md">English</a></p>
 
+<p align="center"><img src="docs/images/screenshots/mobile-home.png" width="200" alt=""> <img src="docs/images/screenshots/mobile-pellets.png" width="200" alt=""> <img src="docs/images/screenshots/mobile-chrono.png" width="200" alt=""></p>
+
 PelletPilot ersetzt die MCZ-Cloud durch drei kleine Bausteine in deinem eigenen Netz:
 
 ```
@@ -30,16 +32,17 @@ PelletPilot ersetzt die MCZ-Cloud durch drei kleine Bausteine in deinem eigenen 
 - **Schutz auch im ESP**: Gefährliche Befehle (Parameter, Werksreset, Bauteiltest) lehnt der ESP selbst ab,
   solange der Techniker-Modus aus ist. Nach einem Neustart wird 20 s lang nichts geschrieben.
 
-## Zwei Stufen
+## Welche Variante?
 
-| | Stufe 1: nur ESP | Stufe 2: ESP + App (+ Integration) |
-|---|---|---|
-| Home Assistant bekommt | die Entitäten des ESP selbst (ESPHome-Integration): Temperaturen, Sollwerte, Ein/Aus, Lüfter, Alarme, Schneckenzähler | alles aus Stufe 1, dazu Pellets in kg (Verbrauch, Tank, seit Reinigung), letzter Alarm, Einstellseiten |
-| Zusätzlich | — | Weboberfläche, Techniker-Menü mit PIN, alle Parameterseiten, Rezepte, Backups mit Wiederherstellung |
-| Pellets | Schneckenumdrehungen; Umrechnung in kg selbst in Home Assistant | die App rechnet um (Kalibrierfaktor), Nachfüllen und Reinigung per Knopf/Dienst |
+| | Anbindung an den Ofen | App | Stand |
+|---|---|---|---|
+| **1** | ESP-Firmware auf dem Cloud-Modul des Ofens | – (nur ESPHome-Integration) | ✅ verfügbar |
+| **2** | ESP-Firmware | ✅ + PelletPilot-Integration | ✅ verfügbar, **empfohlen** |
+| **3** | MCZ-„Wi-Fi Home“-Hotspot, ohne Umbau | ✅ | 🛠 geplant |
+| **4** | MCZ-Cloud | ✅ | 🛠 geplant |
 
-Regel des Projekts: Stufe 2 kann nie weniger als Stufe 1. Der Schneckenzähler bleibt immer auf dem ESP, damit bei
-Netzausfall keine Umdrehung verloren geht.
+Mit der App bekommst du nie weniger als ohne (am Ofen geprüft: 38 von 38 Werten identisch), dazu Web-UI,
+Techniker-Menü, Backups und Pellets in kg. Details, Funktionstabelle und Screenshots: **[docs/variants.de.md](docs/variants.de.md)**.
 
 ## Installation
 
@@ -87,6 +90,7 @@ Rückmeldungen zu anderen Modellen sind willkommen.
 
 - [docs/protocol.md](docs/protocol.md): das serielle Protokoll, aus der MCZ-App rekonstruiert
 - [docs/parity.md](docs/parity.md): jede Funktion der MCZ-App und wo sie in PelletPilot steckt
+- [docs/variants.de.md](docs/variants.de.md): alle Varianten, Funktionstabelle, Screenshots
 - [docs/roadmap.md](docs/roadmap.md): geplante Arbeiten (Hotspot und Cloud als Alternative zum ESP, Firmware-Updates aus der App, Dashboard-Karte)
 
 Nicht verbunden mit der MCZ Group S.p.A. „MCZ“ und „Maestro“ sind Marken ihrer Inhaber. Lizenz: [GPL-3.0](LICENSE)

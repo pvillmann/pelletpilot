@@ -3,6 +3,8 @@
 <p align="center"><b>Your MCZ Maestro pellet stove in Home Assistant. Local, complete, without the MCZ cloud.</b></p>
 <p align="center"><a href="README.de.md">Deutsch</a></p>
 
+<p align="center"><img src="docs/images/screenshots/mobile-home.png" width="200" alt=""> <img src="docs/images/screenshots/mobile-pellets.png" width="200" alt=""> <img src="docs/images/screenshots/mobile-chrono.png" width="200" alt=""></p>
+
 PelletPilot replaces the MCZ cloud with three small pieces that run in your own network:
 
 ```
@@ -31,16 +33,17 @@ PelletPilot replaces the MCZ cloud with three small pieces that run in your own 
 - **Safety in the ESP too**: dangerous commands (parameters, factory reset, component test) are refused by the
   ESP itself unless the technician mode is on. Writes are blocked for 20 s after a reboot.
 
-## Two stages
+## Which variant?
 
-| | Stage 1: ESP only | Stage 2: ESP + app (+ integration) |
-|---|---|---|
-| Home Assistant gets | the ESP's own entities (ESPHome integration): temperatures, set points, on/off, fans, alarms, auger revolution counter | everything from stage 1, plus pellets in kg (consumption, tank, since cleaning), last alarm, settings pages |
-| Extra | — | web UI, technician menu with PIN, all parameter pages, recipes, backups with restore |
-| Pellets | auger revolutions; convert to kg yourself in Home Assistant | the app converts (calibration factor), refill and cleaning via buttons/services |
+| | Stove interface | App | Status |
+|---|---|---|---|
+| **1** | ESP firmware on the stove's cloud module | – (ESPHome integration only) | ✅ available |
+| **2** | ESP firmware | ✅ + PelletPilot integration | ✅ available, **recommended** |
+| **3** | MCZ "Wi-Fi Home" hotspot, no hardware work | ✅ | 🛠 planned |
+| **4** | MCZ cloud | ✅ | 🛠 planned |
 
-Rule of the project: stage 2 never offers less than stage 1. The auger counter always stays on the ESP, so no
-revolution is lost while the network is down.
+With the app you never get less than without it (verified on a stove: 38 of 38 values identical), plus the web UI,
+technician menu, backups and pellets in kg. Details, feature table and screenshots: **[docs/variants.md](docs/variants.md)**.
 
 ## Installation
 
@@ -87,6 +90,7 @@ WiFi board should work; the menus adapt to what the stove reports. Reports from 
 
 - [docs/protocol.md](docs/protocol.md): the serial protocol, reverse engineered from the MCZ app
 - [docs/parity.md](docs/parity.md): every function of the MCZ app and where to find it in PelletPilot
+- [docs/variants.md](docs/variants.md): all variants, feature table, screenshots
 - [docs/roadmap.md](docs/roadmap.md): planned work (hotspot and cloud as alternatives to the ESP, firmware updates from the app, dashboard card)
 
 ## Credits

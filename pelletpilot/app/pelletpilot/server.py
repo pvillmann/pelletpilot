@@ -63,8 +63,15 @@ async def error_middleware(request: web.Request, handler):
         return web.json_response({"error": f"invalid: {err}"}, status=400)
 
 
+async def _no_stale_ui(request: web.Request, response: web.StreamResponse) -> None:
+    """After an update the browser must not keep the old UI: revalidate (cheap 304 when unchanged)."""
+    if request.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-cache"
+
+
 def build_app(engine: Engine) -> web.Application:
     app = web.Application(middlewares=[error_middleware, auth_middleware])
+    app.on_response_prepare.append(_no_stale_ui)
     app[ENGINE] = engine
     r = app.router
     r.add_get("/", index)
