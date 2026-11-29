@@ -75,5 +75,6 @@ Rückmeldungen zu anderen Modellen sind willkommen.
 
 - [docs/protocol.md](docs/protocol.md): das serielle Protokoll, aus der MCZ-App rekonstruiert
 - [docs/parity.md](docs/parity.md): jede Funktion der MCZ-App und wo sie in PelletPilot steckt
+- [docs/roadmap.md](docs/roadmap.md): geplante Arbeiten (Hotspot und Cloud als Alternative zum ESP, Firmware-Updates aus der App, Dashboard-Karte)
 
 Nicht verbunden mit der MCZ Group S.p.A. „MCZ“ und „Maestro“ sind Marken ihrer Inhaber. Lizenz: [GPL-3.0](LICENSE)

@@ -75,6 +75,7 @@ WiFi board should work; the menus adapt to what the stove reports. Reports from 
 
 - [docs/protocol.md](docs/protocol.md): the serial protocol, reverse engineered from the MCZ app
 - [docs/parity.md](docs/parity.md): every function of the MCZ app and where to find it in PelletPilot
+- [docs/roadmap.md](docs/roadmap.md): planned work (hotspot and cloud as alternatives to the ESP, firmware updates from the app, dashboard card)
 
 ## Credits
 
