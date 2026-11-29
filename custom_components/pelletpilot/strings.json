@@ -175,6 +175,15 @@
       },
       "pellets_suggested_rev_per_kg": {
         "name": "Suggested calibration (rev/kg)"
+      },
+      "wifi_probe_1": {
+        "name": "WiFi probe 1"
+      },
+      "wifi_probe_2": {
+        "name": "WiFi probe 2"
+      },
+      "wifi_probe_3": {
+        "name": "WiFi probe 3"
       }
     },
     "button": {

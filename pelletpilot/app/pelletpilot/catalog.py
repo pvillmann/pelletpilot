@@ -126,13 +126,18 @@ PAGES: dict[str, dict] = {
     "wifi_probe": {
         "label": _l("WiFi-Fühler", "WiFi probe"),
         "icon": "mdi:thermometer-bluetooth",
+        "available": "info.wifi_probe_any",  # the page only exists when at least one probe is paired
         "controls": [
-            {"id": "probe_1", "type": "value", "label": _l("Fühler 1", "Probe 1"), "source": "info.wifi_probes.0", "unit": "°C"},
-            {"id": "probe_2", "type": "value", "label": _l("Fühler 2", "Probe 2"), "source": "info.wifi_probes.1", "unit": "°C"},
-            {"id": "probe_3", "type": "value", "label": _l("Fühler 3", "Probe 3"), "source": "info.wifi_probes.2", "unit": "°C"},
-            {"id": "probe_interval", "type": "number", "label": _l("Intervall", "Interval"), "source": "probes.interval", "unit": "min", "min": 1, "max": 30, "step": 1, "write": {"param": 110}},
-            {"id": "probe_summer_interval", "type": "number", "label": _l("Intervall Sommer", "Summer interval"), "source": "probes.summer_interval", "unit": "min", "min": 1, "max": 60, "step": 1, "write": {"param": 111}},
-            {"id": "probe_offset", "type": "number", "label": _l("Offset", "Offset"), "source": "probes.offset", "min": 0, "max": 255, "step": 1, "write": {"param": 144}},
+            *[c for n in range(3) for c in (
+                {"id": f"probe_{n + 1}", "type": "value", "label": _l(f"Fühler {n + 1}", f"Probe {n + 1}"),
+                 "source": f"info.wifi_probes.{n}", "unit": "°C", "available": f"info.wifi_probes_connected.{n}"},
+                {"id": f"probe_{n + 1}_lost", "type": "hint", "danger": True,
+                 "label": _l(f"Fühler {n + 1}: keine Verbindung (Batterie, Reichweite)", f"Probe {n + 1}: no connection (battery, range)"),
+                 "available": f"info.wifi_probes_fitted.{n}", "unavailable_if": f"info.wifi_probes_connected.{n}"},
+            )],
+            {"id": "probe_interval", "type": "number", "available": "info.wifi_probe_any", "label": _l("Intervall", "Interval"), "source": "probes.interval", "unit": "min", "min": 1, "max": 30, "step": 1, "write": {"param": 110}},
+            {"id": "probe_summer_interval", "type": "number", "available": "info.wifi_probe_any", "label": _l("Intervall Sommer", "Summer interval"), "source": "probes.summer_interval", "unit": "min", "min": 1, "max": 60, "step": 1, "write": {"param": 111}},
+            {"id": "probe_offset", "type": "number", "available": "info.wifi_probe_any", "label": _l("Offset", "Offset"), "source": "probes.offset", "min": 0, "max": 255, "step": 1, "write": {"param": 144}},
         ],
     },
     "sounds": {

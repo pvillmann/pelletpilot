@@ -300,6 +300,7 @@ function menuItem(id, technician) {
     return Object.entries(S.catalog.parameter_pages).map(([no, pg]) => item(`param:${no}`, pg.icon, `${t.parameters}: ${L(pg.label)}`, true)).join("");
   }
   const page = S.catalog.pages[id];
+  if (page?.available && !value(page.available)) return "";  // e.g. WiFi probes only when paired
   return page ? item(id, page.icon, L(page.label), technician || page.technician, page.danger) : "";
 }
 
@@ -356,7 +357,8 @@ function switchHTML(key, on) {
 
 function controlHTML(pageId, c) {
   if (c.available && !value(c.available)) return "";
-  if (c.enabled_if && value(c.enabled_if) === false) return "";  // e.g. power level only in manual regulation
+  if (c.enabled_if && value(c.enabled_if) === false) return "";
+  if (c.unavailable_if && value(c.unavailable_if)) return "";  // e.g. power level only in manual regulation
   const raw = c.source ? value(c.source) : undefined;
   const v = c.scale && typeof raw === "number" ? raw / c.scale : raw;  // e.g. cells in half degrees
   if (v === null && ["value", "number"].includes(c.type) && !(c.write && "diag" in c.write)) return "";

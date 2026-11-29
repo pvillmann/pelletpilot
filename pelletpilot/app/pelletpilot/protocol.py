@@ -259,7 +259,11 @@ class Info:
             "sounds": g(49),
             "sleep": g(50),
             "summer_mode": g(51),
-            "wifi_probes": [_temp(g(n)) for n in (52, 53, 54)],
+            # Optional WiFi room probes (MCZ accessory): raw 255 = none, 254 = fitted but no connection
+            "wifi_probes": [None if g(n) == 254 else _temp(g(n)) for n in (52, 53, 54)],
+            "wifi_probes_fitted": [g(n) is not None and g(n) != 255 for n in (52, 53, 54)],
+            "wifi_probes_connected": [g(n) is not None and g(n) not in (254, 255) for n in (52, 53, 54)],
+            "wifi_probe_any": any(g(n) is not None and g(n) != 255 for n in (52, 53, 54)),
             "puffer_setpoint": _temp(g(56)),
             "tank_setpoint": _temp(g(57)),
             "sanitary_setpoint": _temp(g(58)),

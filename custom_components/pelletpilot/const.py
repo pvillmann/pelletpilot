@@ -35,6 +35,10 @@ VALUES = {
     "database": ("info.database", None, "mdi:database", None, True),
     "pellet_sensor_code": ("info.pellet_sensor", None, "mdi:barrel", None, True),
     "firmware": ("info.firmware", None, "mdi:chip", None, True),
+    # Optional WiFi room probes: created only for paired probes (see sensor.py)
+    "wifi_probe_1": ("info.wifi_probes.0", "°C", "mdi:thermometer-bluetooth", "measurement", False),
+    "wifi_probe_2": ("info.wifi_probes.1", "°C", "mdi:thermometer-bluetooth", "measurement", False),
+    "wifi_probe_3": ("info.wifi_probes.2", "°C", "mdi:thermometer-bluetooth", "measurement", False),
     "stove_clock": ("info.clock", None, "mdi:clock", None, True),
     # Measured by the ESP itself (PelletPilot firmware names, then names of early German setups)
     "wifi_signal": (("esp.wifi_signal", "esp.wifi-signal", "esp.wlan_signal", "esp.wlan-signal"), "dBm", None, "measurement", True),

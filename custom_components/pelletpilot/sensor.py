@@ -27,8 +27,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, 
     entities += [(MapSensor if c.get("map") else ValueSensor)(rt, entry.entry_id, lang, page, c)
                  for page, c in controls(rt, ENTITY_PAGES, {"value"}) if c.get("source") not in own_sources]
     # Pellet and ESP values appear as soon as the ESP delivers them; everything else only if the stove has it
-    entities += [InfoSensor(rt, entry.entry_id, key, *spec) for key, spec in VALUES.items()
-                 if resolve(state, spec[0]) is not None or key.startswith(("pellets_", "auger_revolutions"))]
+    def wanted(key: str, spec: tuple) -> bool:
+        if key.startswith("wifi_probe_"):  # a paired probe, even if it has no connection right now
+            return bool(resolve(state, f"info.wifi_probes_fitted.{int(key[-1]) - 1}"))
+        return resolve(state, spec[0]) is not None or key.startswith(("pellets_", "auger_revolutions"))
+
+    entities += [InfoSensor(rt, entry.entry_id, key, *spec) for key, spec in VALUES.items() if wanted(key, spec)]
     entities += [ProbeSensor(rt, entry.entry_id, key, tkey) for key, tkey in PROBE_VALUES.items()
                  if resolve(state, f"info.{key}") is not None]
     add(entities)

@@ -138,3 +138,15 @@ def test_power_setting_versus_actual_level():
     fields[1] = "0d"                       # state 13 = heating at level 3
     info = p.decode_info(p.parse_frame("|".join(fields))).as_dict()
     assert info["power_actual"] == 3 and info["power_level"] == 5
+
+
+def test_wifi_probes_only_when_paired():
+    info = p.decode_info(p.parse_frame(INFO)).as_dict()
+    assert info["wifi_probe_any"] is False and info["wifi_probes"] == [None, None, None]
+    fields = INFO.split("|")
+    fields[52], fields[53] = "2c", "fe"  # probe 1: 22.0 °C, probe 2: paired but no connection
+    info = p.decode_info(p.parse_frame("|".join(fields))).as_dict()
+    assert info["wifi_probe_any"] is True
+    assert info["wifi_probes"] == [22.0, None, None]
+    assert info["wifi_probes_fitted"] == [True, True, False]
+    assert info["wifi_probes_connected"] == [True, False, False]

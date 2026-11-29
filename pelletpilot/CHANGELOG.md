@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.6
+
+- WiFi room probes (MCZ accessory) only when paired: the page appears only with at least one probe, each probe
+  only when paired; "paired but no connection" (raw 254) is shown as a hint instead of a wrong 127 °C.
+  Home Assistant gets a temperature sensor per paired probe.
+
 ## 0.2.5
 
 - Power level: the value the stove reports in its info frame is the *setting* for manual regulation ("P1–P5"),

@@ -175,6 +175,15 @@
       },
       "pellets_suggested_rev_per_kg": {
         "name": "Kalibriervorschlag (U/kg)"
+      },
+      "wifi_probe_1": {
+        "name": "WiFi-Fühler 1"
+      },
+      "wifi_probe_2": {
+        "name": "WiFi-Fühler 2"
+      },
+      "wifi_probe_3": {
+        "name": "WiFi-Fühler 3"
       }
     },
     "button": {
