@@ -120,10 +120,11 @@ def test_pellets_api_and_demo_counter(tmp_path):
     async def go():
         client, engine, auth = await _client(tmp_path)
         try:
-            assert engine.data["pellets"]["available"]  # the demo stove counts like the firmware
-            res = await client.post("/api/pellets", json={"action": "configure", "rev_per_kg": 15300,
+            assert engine.data["pellets"]["available"]  # the demo stove sends hours per power level
+            res = await client.post("/api/pellets", json={"action": "configure", "kg_h_5": 3.6,
                                                           "total": 13423847.57}, headers=auth)
             assert res.status == 200, await res.text()
+            assert (await res.json())["kg_h"][4] == 3.6
             res = await client.post("/api/pellets", json={"action": "refill", "kg": 15}, headers=auth)
             data = await res.json()
             assert data["tank_kg"] == 15

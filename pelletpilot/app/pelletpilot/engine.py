@@ -172,8 +172,9 @@ class Engine:
     def _store_frame(self, frame: p.Frame, command: str) -> set[str]:
         kind = frame.type
         if kind == p.TYPE_INFO:
-            self.data["info"] = p.decode_info(frame).as_dict()
-            if self.pellets.sensor_code(self.data["info"].get("pellet_sensor")):
+            info = self.data["info"] = p.decode_info(frame).as_dict()
+            burnt = self.pellets.info(info.get("hours_power"), info.get("ignitions"))
+            if self.pellets.sensor_code(info.get("pellet_sensor")) or burnt:
                 self.data["pellets"] = self.pellets.snapshot()
                 return {"info", "pellets"}
             return {"info"}

@@ -38,7 +38,7 @@ The cloud module "WIFI2" in the stove gets new firmware once (USB adapter, about
 - Everything works, tested on a real stove.
 - Changes arrive immediately (push), no polling.
 - Dangerous commands are blocked by the ESP as well, not only by the app.
-- The auger counter (pellet consumption) runs on the ESP and keeps counting while the network is down.
+- The auger counter runs on the ESP and keeps counting while the network is down (information only; pellets in kg come from the hours per power level the stove counts itself).
 - The ESP joins your home WiFi, nothing else changes at the stove.
 
 ### B · MCZ "Wi-Fi Home" hotspot (planned)
@@ -50,7 +50,7 @@ Home Assistant host.
 - Expected: almost all functions, because the module passes the same commands through as the ESP does. Each command
   still has to be verified on a stove.
 - Polling instead of push; the hotspot is known to drop regularly and allows one client at a time.
-- No pellet consumption in kg: there is no auger counter on the stove side.
+- Pellet consumption in kg expected: it comes from the hours per power level the stove counts itself (to be verified).
 
 ### C · MCZ cloud (planned)
 
@@ -71,8 +71,8 @@ works while the MCZ servers do. The lowest-effort start, not the goal of the pro
 | Backups before every change, diff, restore | – | ✅ | ✅ | ✅ |
 | Web UI (sidebar, phone, desktop) | – | ✅ | ✅ | ✅ |
 | Auger revolution counter | ✅ | ✅ | – | – |
-| Pellets in kg: consumption, tank, since cleaning | do it yourself in HA | ✅ | – | – |
-| Pellet warnings (limits in kg, optional level sensor) | – | ✅ | sensor only | sensor only |
+| Pellets in kg: consumption, tank, since cleaning | do it yourself in HA | ✅ | ✅ | ✅ |
+| Pellet warnings (limits in kg, optional level sensor) | – | ✅ | ✅ | ✅ |
 | Live updates without polling | ✅ | ✅ | – | – |
 | Dangerous commands also blocked in the module | ✅ | ✅ | – | – |
 | Firmware updates over WiFi | ✅ | ✅ | – | – |

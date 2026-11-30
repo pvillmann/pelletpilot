@@ -7,20 +7,34 @@ pellet_refill:
         number: { min: 0, max: 500, step: 0.1, unit_of_measurement: kg, mode: box }
 pellet_configure:
   fields:
-    rev_per_kg:
-      example: 15300
+    kg_h_1:
       selector:
-        number: { min: 1000, max: 100000, step: 1, mode: box }
-    total:
+        number: { min: 0, max: 20, step: 0.01, unit_of_measurement: kg/h, mode: box }
+    kg_h_2:
       selector:
-        number: { min: 0, max: 1000000000, step: 0.1, mode: box }
-    refill_kg:
+        number: { min: 0, max: 20, step: 0.01, unit_of_measurement: kg/h, mode: box }
+    kg_h_3:
+      selector:
+        number: { min: 0, max: 20, step: 0.01, unit_of_measurement: kg/h, mode: box }
+    kg_h_4:
+      selector:
+        number: { min: 0, max: 20, step: 0.01, unit_of_measurement: kg/h, mode: box }
+    kg_h_5:
+      selector:
+        number: { min: 0, max: 20, step: 0.01, unit_of_measurement: kg/h, mode: box }
+    kg_start:
+      selector:
+        number: { min: 0, max: 5, step: 0.01, unit_of_measurement: kg, mode: box }
+    tank_kg:
       selector:
         number: { min: 0, max: 500, step: 0.1, unit_of_measurement: kg, mode: box }
-    refill_at:
+    since_cleaning_kg:
       selector:
-        number: { min: 0, max: 1000000000, step: 0.1, mode: box }
-    clean_at:
+        number: { min: 0, max: 100000, step: 0.1, unit_of_measurement: kg, mode: box }
+    burnt:
+      selector:
+        number: { min: 0, max: 10000000, step: 0.001, unit_of_measurement: kg, mode: box }
+    total:
       selector:
         number: { min: 0, max: 1000000000, step: 0.1, mode: box }
     reserve_kg:

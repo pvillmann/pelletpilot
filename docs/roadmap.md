@@ -57,7 +57,7 @@ and protection.
 
 ## 3. App
 
-- [x] Pellet consumption from the auger revolutions (calibration), tank level, refill, cleaning (0.2.0).
+- [x] Pellet consumption, tank level, refill, cleaning (0.2.0; from 0.3.0 from the hours per power level, adjustable kg/h per level and kg per start).
 - [x] Optional pellet level sensor: running-low state, tank correction, suggested calibration (0.2.1).
 - [ ] Verify the pellet level sensor on a stove that has one (values 0/10/11 from the MCZ app).
 - [ ] Statistics per day/week in the web UI.

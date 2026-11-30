@@ -28,8 +28,8 @@ const T = {
     setpoint: "Soll", shutdown: "bis Abschaltung", power: "Leistung",
     pellets: "Pellets", tank: "Im Tank", total: "Verbrauch gesamt", sinceClean: "Seit Reinigung", revolutions: "Schneckenumdrehungen",
     refill: "Aufgefüllt", refillHint: "Was jetzt im Tank ist (Rest + nachgefüllt)", cleaned: "Ofen gereinigt", calibration: "Kalibrierung",
-    revPerKg: "Umdrehungen pro kg", sensor: "Pellet-Sensor", reserve: "Reserve beim Ansprechen (kg)", reserveCorrect: "Tank am Sensor korrigieren",
-    suggestion: "Vorschlag aus dem letzten Tank", apply: "Übernehmen", noCounter: "Noch kein Schneckenzähler vom ESP. Er kommt mit der PelletPilot-Firmware.",
+    kgH: "kg pro Stunde auf Stufe", kgStart: "kg pro Start (Zündung + Ausgehen)", calibHint: "Verbrauch = Stunden je Stufe × kg/h + Starts × kg pro Start. Änderungen wirken ab jetzt, der Tankstand springt nicht.", sensor: "Pellet-Sensor", reserve: "Reserve beim Ansprechen (kg)", reserveCorrect: "Tank am Sensor korrigieren",
+    suggestion: "Korrekturfaktor aus dem letzten Tank", apply: "Übernehmen", noCounter: "Noch keine Betriebsstunden vom Ofen. Sie kommen mit dem ersten Info-Rahmen.",
     sensorState: { off: "Sensor aus", ok: "Füllstand OK", low: "Pellets fast aufgebraucht" }, lastRefill: "Zuletzt aufgefüllt",
     warnings: "Warnungen", warnKg: "Vorwarnung unter (kg)", minKg: "Auffüllen unter (kg)", lowNow: "Pellets bald leer", refillNow: "Pellets jetzt auffüllen",
   },
@@ -58,8 +58,8 @@ const T = {
     setpoint: "set", shutdown: "to shutdown", power: "Power",
     pellets: "Pellets", tank: "In the tank", total: "Burnt total", sinceClean: "Since cleaning", revolutions: "Auger revolutions",
     refill: "Refilled", refillHint: "What is in the tank now (rest + added)", cleaned: "Stove cleaned", calibration: "Calibration",
-    revPerKg: "Revolutions per kg", sensor: "Pellet sensor", reserve: "Reserve when it trips (kg)", reserveCorrect: "Correct tank at the sensor",
-    suggestion: "Suggestion from the last tank", apply: "Apply", noCounter: "No auger counter from the ESP yet. It comes with the PelletPilot firmware.",
+    kgH: "kg per hour at power", kgStart: "kg per start (ignition + going out)", calibHint: "Consumption = hours per power level × kg/h + starts × kg per start. Changes apply from now on, the tank does not jump.", sensor: "Pellet sensor", reserve: "Reserve when it trips (kg)", reserveCorrect: "Correct tank at the sensor",
+    suggestion: "Correction factor from the last tank", apply: "Apply", noCounter: "No operating hours from the stove yet. They come with the first info frame.",
     sensorState: { off: "Sensor off", ok: "Level OK", low: "Pellets running low" }, lastRefill: "Last refill",
     warnings: "Warnings", warnKg: "Warning below (kg)", minKg: "Refill below (kg)", lowNow: "Pellets low", refillNow: "Refill pellets now",
   },
@@ -495,8 +495,10 @@ function pelletsHTML() {
       <div class="row"><div class="lbl">${t.minKg}</div><div class="step"><input type="number" id="minkg" min="0" max="200" step="0.5" value="${pl.min_kg ?? ""}"><button class="btn small" data-act="minkg">${t.ok}</button></div></div>
     </section>
     <section class="card"><h2>${icon("scale-balance")}${t.calibration}</h2>
-      <div class="row"><div class="lbl">${t.revPerKg}</div><div class="step"><input type="number" id="revkg" min="1000" max="100000" step="10" value="${pl.rev_per_kg}"><button class="btn small" data-act="revkg">${t.ok}</button></div></div>
-      ${pl.suggested_rev_per_kg ? `<div class="row"><div class="lbl">${t.suggestion}<small>${fmt(pl.suggested_rev_per_kg)}</small></div><button class="btn small" data-act="suggest">${t.apply}</button></div>` : ""}
+      <p class="hint">${icon("information")}<span>${t.calibHint}</span></p>
+      ${(pl.kg_h || []).map((v, i) => `<div class="row"><div class="lbl">${t.kgH} ${i + 1}</div><div class="step"><input type="number" id="kgh${i + 1}" min="0" max="20" step="0.01" value="${v}"><button class="btn small" data-act="kgh" data-v="${i + 1}">${t.ok}</button></div></div>`).join("")}
+      <div class="row"><div class="lbl">${t.kgStart}</div><div class="step"><input type="number" id="kgstart" min="0" max="5" step="0.01" value="${pl.kg_start ?? ""}"><button class="btn small" data-act="kgstart">${t.ok}</button></div></div>
+      ${pl.suggested_factor ? `<div class="row"><div class="lbl">${t.suggestion}<small>× ${fmt(pl.suggested_factor)}</small></div><button class="btn small" data-act="suggest">${t.apply}</button></div>` : ""}
       ${sensorOn ? `<div class="row"><div class="lbl">${t.reserve}</div><div class="step"><input type="number" id="reserve" min="0" max="100" step="0.5" value="${pl.reserve_kg ?? ""}"><button class="btn small" data-act="reserve">${t.ok}</button></div></div>
       <div class="row"><div class="lbl">${t.reserveCorrect}</div>${switchHTML("pellets:reserve_correct", pl.reserve_correct)}</div>` : ""}
     </section>`;
@@ -572,7 +574,8 @@ document.addEventListener("click", async (ev) => {
     case "brush": S.brush = Number(v); return render();
     case "refill": return run(() => api("pellets", { action: "refill", kg: Number(document.getElementById("refill").value) }), t.ok);
     case "cleaned": if (!(await confirmDialog(false))) return; return run(() => api("pellets", { action: "cleaned" }), t.ok);
-    case "revkg": return run(() => api("pellets", { action: "configure", rev_per_kg: Number(document.getElementById("revkg").value) }), t.ok);
+    case "kgh": return run(() => api("pellets", { action: "configure", [`kg_h_${v}`]: Number(document.getElementById(`kgh${v}`).value) }), t.ok);
+    case "kgstart": return run(() => api("pellets", { action: "configure", kg_start: Number(document.getElementById("kgstart").value) }), t.ok);
     case "reserve": return run(() => api("pellets", { action: "configure", reserve_kg: Number(document.getElementById("reserve").value) }), t.ok);
     case "warnkg": return run(() => api("pellets", { action: "configure", warn_kg: Number(document.getElementById("warnkg").value) }), t.ok);
     case "minkg": return run(() => api("pellets", { action: "configure", min_kg: Number(document.getElementById("minkg").value) }), t.ok);

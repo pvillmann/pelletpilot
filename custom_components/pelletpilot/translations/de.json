@@ -173,9 +173,6 @@
           "hot_water": "Warmwasser"
         }
       },
-      "pellets_suggested_rev_per_kg": {
-        "name": "Kalibriervorschlag (U/kg)"
-      },
       "wifi_probe_1": {
         "name": "WiFi-Fühler 1"
       },
@@ -184,6 +181,9 @@
       },
       "wifi_probe_3": {
         "name": "WiFi-Fühler 3"
+      },
+      "pellets_suggested_factor": {
+        "name": "Korrekturfaktor-Vorschlag"
       }
     },
     "button": {
@@ -200,6 +200,24 @@
       },
       "pellets_min_kg": {
         "name": "Pellets Minimum"
+      },
+      "pellets_kg_h_1": {
+        "name": "Pellets kg/h Stufe 1"
+      },
+      "pellets_kg_h_2": {
+        "name": "Pellets kg/h Stufe 2"
+      },
+      "pellets_kg_h_3": {
+        "name": "Pellets kg/h Stufe 3"
+      },
+      "pellets_kg_h_4": {
+        "name": "Pellets kg/h Stufe 4"
+      },
+      "pellets_kg_h_5": {
+        "name": "Pellets kg/h Stufe 5"
+      },
+      "pellets_kg_start": {
+        "name": "Pellets kg pro Start"
       }
     }
   },
@@ -216,27 +234,47 @@
     },
     "pellet_configure": {
       "name": "Pellet-Zähler einstellen",
-      "description": "Kalibrierung und Übernahme einer bestehenden Zählung (Umdrehungen).",
+      "description": "Verbrauchswerte, Grenzen und Übernahme einer bestehenden Zählung. Verbrauch = Stunden je Leistungsstufe × kg/h + Starts × kg pro Start.",
       "fields": {
-        "rev_per_kg": {
-          "name": "Umdrehungen pro kg",
-          "description": "Kalibrierfaktor der Schnecke"
+        "kg_h_1": {
+          "name": "kg/h auf Stufe 1",
+          "description": "Pelletverbrauch pro Stunde auf Leistungsstufe 1"
+        },
+        "kg_h_2": {
+          "name": "kg/h auf Stufe 2",
+          "description": "Pelletverbrauch pro Stunde auf Leistungsstufe 2"
+        },
+        "kg_h_3": {
+          "name": "kg/h auf Stufe 3",
+          "description": "Pelletverbrauch pro Stunde auf Leistungsstufe 3"
+        },
+        "kg_h_4": {
+          "name": "kg/h auf Stufe 4",
+          "description": "Pelletverbrauch pro Stunde auf Leistungsstufe 4"
+        },
+        "kg_h_5": {
+          "name": "kg/h auf Stufe 5",
+          "description": "Pelletverbrauch pro Stunde auf Leistungsstufe 5"
+        },
+        "kg_start": {
+          "name": "kg pro Start",
+          "description": "Pellets je Start (Zündung + Ausgehen), die nicht in den Stufenstunden stecken"
+        },
+        "tank_kg": {
+          "name": "Tankinhalt jetzt (kg)",
+          "description": "Tankinhalt auf diesen Wert setzen"
+        },
+        "since_cleaning_kg": {
+          "name": "Seit Reinigung (kg)",
+          "description": "Verbrauch seit der letzten Reinigung auf diesen Wert setzen"
+        },
+        "burnt": {
+          "name": "Verbrauch gesamt (kg)",
+          "description": "Ab diesem Gesamtverbrauch weiterzählen (Tank und Reinigung bleiben)"
         },
         "total": {
-          "name": "Zählerstand gesamt",
-          "description": "Ab diesem Stand weiterzählen"
-        },
-        "refill_kg": {
-          "name": "Inhalt beim letzten Auffüllen",
-          "description": "kg"
-        },
-        "refill_at": {
-          "name": "Zählerstand beim Auffüllen",
-          "description": "Umdrehungen"
-        },
-        "clean_at": {
-          "name": "Zählerstand bei Reinigung",
-          "description": "Umdrehungen"
+          "name": "Schneckenumdrehungen gesamt",
+          "description": "Ab diesem Stand weiterzählen (nur Anzeige)"
         },
         "reserve_kg": {
           "name": "Reserve (kg)",
@@ -247,8 +285,8 @@
           "description": "Wenn der Sensor anspricht, Tankinhalt auf die Reserve setzen"
         },
         "apply_suggestion": {
-          "name": "Kalibriervorschlag übernehmen",
-          "description": "Umdrehungen pro kg aus dem letzten Tank (Auffüllen bis Sensor) übernehmen"
+          "name": "Korrekturfaktor übernehmen",
+          "description": "Alle Verbrauchswerte mit dem Faktor aus dem letzten Tank (Auffüllen bis Sensor) multiplizieren"
         },
         "warn_kg": {
           "name": "Vorwarnung ab (kg)",

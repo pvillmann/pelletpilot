@@ -1,5 +1,5 @@
 name: PelletPilot
-version: "0.2.7"
+version: "0.3.0"
 slug: pelletpilot
 description: Local control of MCZ Maestro pellet stoves through an ESP on the cloud module slot, without the MCZ cloud.
 url: https://github.com/pvillmann/pelletpilot

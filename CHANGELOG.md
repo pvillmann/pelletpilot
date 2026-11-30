@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.3.0
+
+- **Pellet consumption from the hours per power level** instead of the auger revolutions. The auger speed the
+  stove reports is the set point of the current level, not a measurement: counting revolutions was only another
+  weighting of the hours per level, and on a real stove one revolution at power 5 moves about 20 % more pellets
+  than at power 1. Now: kg = hours at power 1–5 × kg/h per level + starts × kg per start (ignition + going out).
+  The stove keeps these counters itself, so nothing is lost while the network is down. Starting values from a
+  real hydro stove (22 sacks between two runs to empty): 1.02 / 1.66 / 2.30 / 2.94 / 3.58 kg/h, 0.41 kg per start.
+- All six values are adjustable (web UI, Home Assistant number entities, `pelletpilot.pellet_configure`).
+  Changes apply from then on; tank, total and "since cleaning" never jump.
+- The level sensor suggests a **correction factor** for all values (was: revolutions per kg).
+- Update from 0.2.x: tank content and "since cleaning" are carried over automatically. Auger revolutions are
+  still counted and shown (information only). Sensor "Suggested calibration (rev/kg)" is replaced by
+  "Suggested correction factor"; `pellet_configure` takes `kg_h_1`…`kg_h_5`, `kg_start`, `tank_kg`,
+  `since_cleaning_kg`, `burnt` (removed: `rev_per_kg`, `refill_kg`, `refill_at`, `clean_at`).
+- Works without the ESP's auger counter, so later also with the hotspot and cloud interfaces.
+
 ## 0.2.7
 
 - Fix: the buffer hysteresis cells count in **whole degrees**, not half degrees (raw 20 = 20 K). 0.2.0–0.2.6

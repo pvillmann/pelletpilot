@@ -37,7 +37,7 @@ Das Cloud-Modul „WIFI2“ im Ofen bekommt einmal eine neue Firmware (USB-Adapt
 - Alles funktioniert, an einem echten Ofen getestet.
 - Änderungen kommen sofort an (Push), kein Abfragen im Takt.
 - Gefährliche Befehle sperrt zusätzlich der ESP selbst, nicht nur die App.
-- Der Schneckenzähler (Pelletverbrauch) läuft auf dem ESP und zählt auch bei Netzausfall weiter.
+- Der Schneckenzähler läuft auf dem ESP und zählt auch bei Netzausfall weiter (nur zur Anzeige; die Pellets in kg kommen aus den Stunden je Leistungsstufe, die der Ofen selbst zählt).
 - Der ESP hängt in deinem Heim-WLAN, sonst ändert sich am Ofen nichts.
 
 ### B · MCZ-„Wi-Fi Home“-Hotspot (geplant)
@@ -49,7 +49,7 @@ Home-Assistant-Rechners.
 - Erwartet: fast alle Funktionen, weil das Modul dieselben Befehle durchreicht wie der ESP. Jeder Befehl muss aber
   noch am Ofen geprüft werden.
 - Abfragen im Takt statt Push; der Hotspot bricht bekanntlich regelmäßig ab und erlaubt nur einen Client.
-- Kein Pelletverbrauch in kg: Auf Ofenseite gibt es keinen Schneckenzähler.
+- Pelletverbrauch in kg erwartet: Er kommt aus den Stunden je Leistungsstufe, die der Ofen selbst zählt (noch zu prüfen).
 
 ### C · MCZ-Cloud (geplant)
 
@@ -70,8 +70,8 @@ solange die MCZ-Server laufen. Der einfachste Einstieg, nicht das Ziel des Proje
 | Backups vor jeder Änderung, Vergleich, Wiederherstellung | – | ✅ | ✅ | ✅ |
 | Web-UI (Seitenleiste, Handy, Desktop) | – | ✅ | ✅ | ✅ |
 | Schneckenzähler | ✅ | ✅ | – | – |
-| Pellets in kg: Verbrauch, Tank, seit Reinigung | selbst in HA rechnen | ✅ | – | – |
-| Pellet-Warnungen (Grenzen in kg, optionaler Füllstandsensor) | – | ✅ | nur Sensor | nur Sensor |
+| Pellets in kg: Verbrauch, Tank, seit Reinigung | selbst in HA rechnen | ✅ | ✅ | ✅ |
+| Pellet-Warnungen (Grenzen in kg, optionaler Füllstandsensor) | – | ✅ | ✅ | ✅ |
 | Live-Updates ohne Abfragen | ✅ | ✅ | – | – |
 | Gefährliche Befehle auch im Modul gesperrt | ✅ | ✅ | – | – |
 | Firmware-Updates per WLAN | ✅ | ✅ | – | – |

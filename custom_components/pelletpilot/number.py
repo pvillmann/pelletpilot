@@ -22,6 +22,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: PelletPilotConfigEntry, 
     entities: list[NumberEntity] = [Number(rt, entry.entry_id, lang, page, c) for page, c in controls(rt, ENTITY_PAGES, {"number"})]
     entities += [PelletLimit(rt, entry.entry_id, "pellets_warn_kg", "warn_kg"),
                  PelletLimit(rt, entry.entry_id, "pellets_min_kg", "min_kg")]
+    # Consumption per power level and per start: tune the pellet bookkeeping from Home Assistant
+    entities += [PelletFactor(rt, entry.entry_id, f"pellets_kg_h_{n}", f"kg_h_{n}", 20, "kg/h") for n in range(1, 6)]
+    entities.append(PelletFactor(rt, entry.entry_id, "pellets_kg_start", "kg_start", 5, UnitOfMass.KILOGRAMS))
     add(entities)
 
 
@@ -75,3 +78,15 @@ class PelletLimit(PelletPilotEntity, NumberEntity):
             await self.client.request("pellets", {"action": "configure", self._field: value})
         except PelletPilotError as err:
             raise HomeAssistantError(f"PelletPilot: {err}") from err
+
+
+class PelletFactor(PelletLimit):
+    """Consumption value of the pellet bookkeeping (kg/h at a power level, kg per start)."""
+
+    _attr_native_step = 0.01
+    _attr_icon = "mdi:scale-balance"
+
+    def __init__(self, rt, entry_id: str, key: str, field: str, maximum: float, unit: str) -> None:
+        super().__init__(rt, entry_id, key, field)
+        self._attr_native_max_value = maximum
+        self._attr_native_unit_of_measurement = unit

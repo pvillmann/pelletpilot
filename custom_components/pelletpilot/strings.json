@@ -173,9 +173,6 @@
           "hot_water": "Hot water"
         }
       },
-      "pellets_suggested_rev_per_kg": {
-        "name": "Suggested calibration (rev/kg)"
-      },
       "wifi_probe_1": {
         "name": "WiFi probe 1"
       },
@@ -184,6 +181,9 @@
       },
       "wifi_probe_3": {
         "name": "WiFi probe 3"
+      },
+      "pellets_suggested_factor": {
+        "name": "Suggested correction factor"
       }
     },
     "button": {
@@ -200,6 +200,24 @@
       },
       "pellets_min_kg": {
         "name": "Pellets minimum"
+      },
+      "pellets_kg_h_1": {
+        "name": "Pellets kg/h power 1"
+      },
+      "pellets_kg_h_2": {
+        "name": "Pellets kg/h power 2"
+      },
+      "pellets_kg_h_3": {
+        "name": "Pellets kg/h power 3"
+      },
+      "pellets_kg_h_4": {
+        "name": "Pellets kg/h power 4"
+      },
+      "pellets_kg_h_5": {
+        "name": "Pellets kg/h power 5"
+      },
+      "pellets_kg_start": {
+        "name": "Pellets kg per start"
       }
     }
   },
@@ -216,27 +234,47 @@
     },
     "pellet_configure": {
       "name": "Set up pellet counter",
-      "description": "Calibration and takeover of an existing count (revolutions).",
+      "description": "Consumption values, limits and takeover of an existing bookkeeping. Consumption = hours per power level × kg/h + starts × kg per start.",
       "fields": {
-        "rev_per_kg": {
-          "name": "Revolutions per kg",
-          "description": "Auger calibration"
+        "kg_h_1": {
+          "name": "kg/h at power 1",
+          "description": "Pellet consumption per hour at power level 1"
+        },
+        "kg_h_2": {
+          "name": "kg/h at power 2",
+          "description": "Pellet consumption per hour at power level 2"
+        },
+        "kg_h_3": {
+          "name": "kg/h at power 3",
+          "description": "Pellet consumption per hour at power level 3"
+        },
+        "kg_h_4": {
+          "name": "kg/h at power 4",
+          "description": "Pellet consumption per hour at power level 4"
+        },
+        "kg_h_5": {
+          "name": "kg/h at power 5",
+          "description": "Pellet consumption per hour at power level 5"
+        },
+        "kg_start": {
+          "name": "kg per start",
+          "description": "Pellets per start (ignition + going out) not contained in the hours per level"
+        },
+        "tank_kg": {
+          "name": "Tank content now (kg)",
+          "description": "Set the tank content to this value"
+        },
+        "since_cleaning_kg": {
+          "name": "Since cleaning (kg)",
+          "description": "Set the consumption since the last cleaning to this value"
+        },
+        "burnt": {
+          "name": "Total burnt (kg)",
+          "description": "Continue from this total (tank and cleaning keep their values)"
         },
         "total": {
-          "name": "Counter total",
-          "description": "Continue counting from this total"
-        },
-        "refill_kg": {
-          "name": "Tank after last refill",
-          "description": "kg"
-        },
-        "refill_at": {
-          "name": "Counter at refill",
-          "description": "Revolutions"
-        },
-        "clean_at": {
-          "name": "Counter at cleaning",
-          "description": "Revolutions"
+          "name": "Auger revolutions total",
+          "description": "Continue counting from here (information only)"
         },
         "reserve_kg": {
           "name": "Reserve (kg)",
@@ -247,8 +285,8 @@
           "description": "When the sensor trips, set the tank content to the reserve"
         },
         "apply_suggestion": {
-          "name": "Apply suggested calibration",
-          "description": "Use the revolutions per kg measured from the last refill to the sensor"
+          "name": "Apply correction factor",
+          "description": "Multiply all consumption values by the factor from the last tank (refill to sensor)"
         },
         "warn_kg": {
           "name": "Warning below (kg)",

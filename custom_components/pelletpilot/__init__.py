@@ -55,8 +55,9 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
     hass.services.async_register(DOMAIN, "pellet_refill", refill, vol.Schema({vol.Required("kg"): _NUMBER}))
     hass.services.async_register(DOMAIN, "pellet_configure", configure, vol.Schema({
-        vol.Optional("rev_per_kg"): _NUMBER, vol.Optional("total"): _NUMBER, vol.Optional("refill_kg"): _NUMBER,
-        vol.Optional("refill_at"): _NUMBER, vol.Optional("clean_at"): _NUMBER,
+        **{vol.Optional(f"kg_h_{n}"): _NUMBER for n in range(1, 6)}, vol.Optional("kg_start"): _NUMBER,
+        vol.Optional("tank_kg"): _NUMBER, vol.Optional("since_cleaning_kg"): _NUMBER,
+        vol.Optional("burnt"): _NUMBER, vol.Optional("total"): _NUMBER,
         vol.Optional("reserve_kg"): _NUMBER, vol.Optional("reserve_correct"): cv.boolean,
         vol.Optional("apply_suggestion"): cv.boolean,
         vol.Optional("warn_kg"): _NUMBER, vol.Optional("min_kg"): _NUMBER,

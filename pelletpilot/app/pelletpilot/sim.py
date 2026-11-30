@@ -168,6 +168,10 @@ class SimTransport(Transport):
                 # Field 13 = auger rpm: count like the firmware does (rpm x 0.25 min per 15 s frame)
                 rpm = int(self._stove.field(13) or 0)
                 counter += rpm * 0.25
+                # The stove counts seconds per power level (fields 38-42): advance the current one by 15 s
+                state = int(self._stove.field(1) or 0)
+                if 11 <= state <= 15:
+                    self._stove.field(38 + state - 11, int(self._stove.field(38 + state - 11) or 0) + 15)
                 self._value("auger_revolutions_total", counter)
                 await asyncio.sleep(15)
 

@@ -213,7 +213,7 @@ async def lock(request: web.Request) -> web.Response:
 
 async def pellets(request: web.Request) -> web.Response:
     """Pellet bookkeeping: {"action": "refill", "kg": 15} | {"action": "cleaned"} |
-    {"action": "configure", "rev_per_kg": 15300, "total": ..., "refill_kg": ..., "refill_at": ..., "clean_at": ...}"""
+    {"action": "configure", "kg_h_1": 1.02, ..., "kg_start": 0.41, "tank_kg": ..., "since_cleaning_kg": ..., "burnt": ...}"""
     b = await _body(request)
     await request.app[ENGINE].pellet_action(str(b.pop("action")), b)
     return web.json_response(request.app[ENGINE].data["pellets"])
